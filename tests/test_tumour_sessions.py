@@ -274,6 +274,7 @@ def test_new_session_folders_are_added_at_reinit_without_losing_edits(tmp_path, 
 # ---------------------------------------------------------------- seam 5: caches and review codes across a rename
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_caches_and_review_codes_survive_a_session_folder_rename(tmp_path, monkeypatch):
     from tumour_synth import SynthTumour, write_ome
 
@@ -353,6 +354,7 @@ def test_f4_compares_every_non_reference_genotype_with_the_reference(tmp_path):
 
 
 @pytest.mark.parametrize("genotypes", [("TLR7 KO",), ("WT", "TLR7 KO"), ("WT", "TLR7 KO", "TLR9 KO")])
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_analysis_and_plots_run_with_one_two_and_three_genotypes(tmp_path, monkeypatch, genotypes):
     import matplotlib.pyplot as plt
 

@@ -486,6 +486,7 @@ def ki_project(tmp_path_factory):
     return prj
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_end_to_end_interleaved_project(ki_project):
     prj = ki_project
     qc = pd.read_csv(prj / "qc_details.csv")
@@ -535,6 +536,7 @@ def test_end_to_end_interleaved_project(ki_project):
     assert json.loads((g1 / "generation.json").read_text(encoding="utf-8"))["inputs"]["intensity_fingerprint"]
 
 
+@pytest.mark.slow  # uses the ki_project fixture (a whole pipeline run, about a minute)
 def test_tuning_api_blinded_and_fast(ki_project):
     from kerncount import tuning
 

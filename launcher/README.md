@@ -80,6 +80,6 @@ the GUI side too (`tests/test_update_contract.py`): URLs, versions, file names, 
 `https://github.com/joe-bones/kerncount/releases` for repairs (test builds only; a banner says so).
 End to end (the real launcher, GUI, uv and Python against a fake release on a local `http.server`; issue 09):
 `uv run --extra test pytest -m slow tests/test_e2e_update.py` (needs Go; the network only once, to fill
-`.cache/e2e`), run by `.github/workflows/e2e.yml` on Windows, Apple-silicon and Intel Macs. With `KERNCOUNT_HOME`,
+`.cache/e2e`), run by hand with `.github/workflows/e2e.yml` on Windows, Apple-silicon and Intel Macs. With `KERNCOUNT_HOME`,
 `KERNCOUNT_ENVS` or `KERNCOUNT_UPDATE_URL` set, the Mac launcher does not re-open itself in Terminal (that would lose
 them).

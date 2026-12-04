@@ -6,11 +6,10 @@ name: End-to-end update test
 # Network is used only to fill the test's cache (pinned uv, the managed Python archive, ~70 MB of wheels from PyPI);
 # the installs themselves are offline. The job needs only the test's own imports (stdlib + kerncount.update), so the
 # project's dependencies (TensorFlow ...) are not installed here.
+# Run by hand (Actions -> End-to-end update test -> Run workflow) before a release that changes the launcher or
+# kerncount.update: about 10 minutes per platform, so it is not run on every push (ci.yml is the push check).
 on:
-  pull_request:
   workflow_dispatch:
-  push:
-    branches: [updater, main]
 
 permissions:
   contents: read

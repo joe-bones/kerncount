@@ -266,6 +266,7 @@ def _wait(u, timeout=60):
 
 
 @posix_only
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_none_release_is_prepared_without_a_click(env):
     env.publish("0.5.2")
     u = env.updater()
@@ -282,6 +283,7 @@ def test_none_release_is_prepared_without_a_click(env):
 
 
 @posix_only
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_may_change_results_waits_for_the_click_and_lists_locked_projects(env):
     env.publish("0.5.2", "may-change-results")
     prj = env.ws / "analysis" / "T"
@@ -334,6 +336,7 @@ def test_cumulative_impact_over_skipped_releases(env):
 
 
 @posix_only
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_failure_budget_then_try_again(env, monkeypatch):
     env.publish("0.5.2")
     monkeypatch.setenv("FAKE_UV_FAIL", "sync")
@@ -449,6 +452,7 @@ def test_rolled_back_notice_and_no_automatic_retry(env, monkeypatch):
 
 
 @posix_only
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_install_another_version(env):
     env.publish("0.5.0", history=env.hist(("0.5.0", "none")))
     env.publish("0.5.2", impact="may-change-results")
@@ -492,6 +496,7 @@ def test_hold_blocks_auto_update_after_a_downgrade(env):
 
 
 @posix_only
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_about_shows_published_and_flags_an_older_latest(env):
     """A caching proxy serving an old latest.json is visible: About shows `published`, and a latest older than the
     installed version is flagged (prior-art gap 5)."""

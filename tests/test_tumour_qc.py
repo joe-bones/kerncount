@@ -302,6 +302,7 @@ def _read(path):
     return pd.read_csv(path, dtype=str, keep_default_na=False)
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_run_flags_a_synthetic_tumour_cut_by_the_image_edge_and_writes_blinded_review_sheets(tmp_path, monkeypatch):
     import pandas as pd
 
@@ -328,6 +329,7 @@ def test_run_flags_a_synthetic_tumour_cut_by_the_image_edge_and_writes_blinded_r
     assert size < 2_000_000
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_corrections_re_pick_the_main_mass_or_exclude_and_rebuild_without_re_segmenting(tmp_path, monkeypatch):
     import pandas as pd
 
@@ -370,6 +372,7 @@ def test_corrections_re_pick_the_main_mass_or_exclude_and_rebuild_without_re_seg
         cli.main(["run", "tumour_exp"])
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_the_threshold_sweep_follows_review_corrections(tmp_path, monkeypatch):
     """Review fix: a re-picked main mass is followed at every sweep scale (the object overlapping the corrected x1
     main mass most), and a tumour excluded at review stays out of the sweep."""

@@ -21,6 +21,13 @@ on any other length; a `latest.json` without `size` (written before it existed) 
 cap of 1 GiB per file. `latest.json` itself is read up to 1 MB, with `Cache-Control: no-cache`, and its `published`
 date is shown in About, so a proxy that serves an old copy is visible.
 
+## Checks on every push
+
+`.github/workflows/ci.yml`, a few minutes: launcher tests on Linux and a compile for Windows and both Macs; the
+quick test set (pytest's default, `-m "not slow"`) in the locked macOS arm64 environment. **Run workflow** with
+"full" runs every test, slow ones included. Keep the quick set quick: mark a test `@pytest.mark.slow` when it takes
+more than a couple of seconds.
+
 ## Steps for every release
 
 1. **Dependencies.** If `pyproject.toml` dependencies changed (or you want newer libraries: `sh scripts/lock.sh
@@ -50,7 +57,9 @@ What CI does for a tag `v*`:
 2. **build**: `uv build` (wheel + sdist).
 3. **smoke** on `windows-latest`, `macos-15` (Apple silicon) and `macos-15-intel` (Intel): `uv venv
    --managed-python` with the exact Python, `uv pip sync --require-hashes` the platform lock, the wheel with `--no-deps`, the import smoke test
-   (including TensorFlow and StarDist) and the fast pytest suite against the installed wheel.
+   (including TensorFlow and StarDist) and the updater's self-test (classical and StarDist counts on the bundled
+   image; the StarDist weights must download). The test suite itself runs on every push (`ci.yml`), not here, so a
+   release takes about 10 minutes.
 4. **regression** (`regression.yml`, on `macos-15` with the macOS arm64 lock): the private regression dataset
    through every pipeline, compared with the previous release's reference outputs (`scripts/regression.py gate`).
    Outputs differ and the changelog says `Results impact: none` → fail; differ and `may change results` → pass.
@@ -83,7 +92,8 @@ There is no "yank". When a published release is broken or gives wrong results, p
 
 ## End-to-end update test
 
-`.github/workflows/e2e.yml` (pull requests, pushes to `updater`/`main`, by hand) runs `tests/test_e2e_update.py` on
+`.github/workflows/e2e.yml` (by hand: Actions → End-to-end update test → Run workflow; do it before a release
+that changes the launcher or `kerncount.update`) runs `tests/test_e2e_update.py` on
 `windows-latest`, `macos-latest` and `macos-15-intel`: the real launcher binary, GUI, uv and managed Python install
 a fake 0.0.1 and update to 0.0.2 from a local `http.server`, plus the failure paths (corrupted wheel, failed
 finalize, crash at start -> rollback, both versions broken -> repair, "may change results", skipped-release

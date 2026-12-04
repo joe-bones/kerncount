@@ -212,6 +212,7 @@ def _snapshot(folder: Path) -> dict[str, tuple[int, int]]:
     return {str(p.relative_to(folder)): (p.stat().st_size, p.stat().st_mtime_ns) for p in folder.rglob("*")}
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_init_type_and_run_measure_and_plot_a_tumour_experiment(tmp_path, monkeypatch):
     from kerncount import cli
 
@@ -241,6 +242,7 @@ def test_init_type_and_run_measure_and_plot_a_tumour_experiment(tmp_path, monkey
     pd.testing.assert_frame_equal(pd.read_csv(prj / "tumours.csv"), table)
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_group_plot_works_with_one_genotype(tmp_path, monkeypatch):
     from kerncount import cli
 

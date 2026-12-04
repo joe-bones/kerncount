@@ -29,6 +29,22 @@ Results impact: may change results
 - Everything in the section (after the heading) is the release note shown in the app and on GitHub.
 - Results-impact history (`history` in `latest.json`) starts at 0.5.0. Older sections are notes only.
 
+## 0.5.2 - 2026-12-04
+
+Results impact: may change results
+- all experiment types: no change to results is expected, but the regression gate could not check this release
+  (its private test data is not set up yet), so it is declared as may change results (docs/regression.md)
+
+### What's new
+- The licence and how to cite kerncount, StarDist and the other software it uses are in Settings › About and in
+  `kerncount licence` (also `kerncount cite`), with every installed library and its licence. The LICENCE file
+  ships with kerncount.
+- An update no longer fails when the StarDist model download is interrupted: the download is retried, and
+  without a network the self-test checks TensorFlow/StarDist without the model.
+- New tumour projects write every setting into `settings.toml` (`planner_power`, `planner_alpha`, `normalise_by`
+  were missing), so later releases never change an existing project's settings.
+- 0.5.0 was not published; this is the first release with the built-in updater.
+
 ## 0.5.0 - 2026-12-04
 
 Results impact: may change results

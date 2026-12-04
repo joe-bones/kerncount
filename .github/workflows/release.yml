@@ -89,6 +89,7 @@ jobs:
             python: .smoke/bin/python
             sysplatform: x86_64
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     defaults:
       run:
         shell: bash
@@ -117,10 +118,17 @@ jobs:
         run: |
           "$PY" -P -c "import kerncount, numpy, scipy, pandas, statsmodels, skimage; assert kerncount.__version__ == '$VERSION', kerncount.__version__"
           "$PY" -P -c "import tensorflow, stardist; print('tensorflow', tensorflow.__version__, 'stardist', stardist.__version__)"
-      - name: Fast test suite against the installed wheel
+      - name: Self-test as the updater runs it (classical + StarDist counts on the bundled image)
+        # The test suite runs on every push (ci.yml); here only what can differ per platform: the locked environment
+        # installs, imports, and segments. Strict: the StarDist weights must download and give a count in range.
         run: |
-          uv pip install --python "$PY" pytest
-          "$PY" -m pytest -q tests
+          "$PY" -P -c "
+          from kerncount.update.finalize import selftest
+          said = []
+          r = selftest(True, say=lambda s: (print(s), said.append(s)))
+          assert r['stardist'] is True, r
+          assert not any('weights not downloaded' in s for s in said), 'StarDist weights did not download'
+          "
 
   regression:
     # Results regression gate (D7/D8, docs/regression.md): the private dataset through every pipeline with this

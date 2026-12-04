@@ -180,6 +180,7 @@ def test_a_check_that_is_not_run_removes_the_outputs_of_an_earlier_run(tmp_path)
     assert keep.exists()
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_run_writes_acquisition_table_and_the_shared_threshold_check(tmp_path, monkeypatch):
     from kerncount import cli
     from test_tumour import _experiment

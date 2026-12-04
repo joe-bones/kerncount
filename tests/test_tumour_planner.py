@@ -36,6 +36,7 @@ def _simulated_power(rng, sims, n, sigma, contrast, log_effect, m, alpha=0.05):
     return hits / sims
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_minimum_detectable_fold_change_has_80_percent_power_in_simulation():
     from kerncount.tumour import planner, stats
     from kerncount.tumour.families import contrasts
@@ -68,6 +69,7 @@ def test_large_df_matches_the_normal_approximation():
     assert np.log(r["mdfc"]) == pytest.approx(z * se, rel=0.01)
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_tumours_per_group_for_the_chosen_fold_change_reach_80_percent_power_in_simulation():
     from kerncount.tumour import planner, stats
     from kerncount.tumour.families import contrasts

@@ -182,6 +182,7 @@ def test_headline_statistics_leave_out_sensitivity_rows(tmp_path):
     assert gui_tumour.is_sensitivity("F1 (without flagged)") and not gui_tumour.is_sensitivity("F1")
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_a_rebuild_with_a_changed_plan_shows_the_lock_change_in_the_report(tmp_path):
     """results.analyse records the run in lock_log.csv and prints the lock history in the report / About sheet."""
     import numpy as np

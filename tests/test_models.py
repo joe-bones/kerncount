@@ -272,6 +272,7 @@ def _build(tmp_path, tab, **analysis):
     return generations.build(tmp_path, gen, img, {k: m for k, m in reg.items() if k != "count"}, s), s
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_manifest_and_stats_long_contract(tmp_path):
     rng = np.random.default_rng(0)
     out, _ = _build(tmp_path, _gen_table(rng, drop={("n2", "LyoVec")}), positive_control="CL075",

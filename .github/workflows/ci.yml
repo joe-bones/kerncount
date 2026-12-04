@@ -1,0 +1,84 @@
+name: CI
+# The check on every push and pull request: a few minutes, so a push is validated quickly.
+# - go: launcher tests on Linux, and the launcher compiles for Windows and macOS (arm64 + Intel).
+# - python: the quick test set (pytest's default, `-m "not slow"`) in the locked macOS arm64 environment, the
+#   environment the updater installs (pinned uv, Python, hashed lock), so dependency drift cannot hide.
+# Heavier checks run by hand: Actions -> CI -> Run workflow with "full" (every test, slow ones included), and
+# Actions -> End-to-end update test. Releases (release.yml) add a per-platform install + StarDist self-test.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: run every test, including the slow ones (about 20 minutes)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # = uvVersion in launcher/uv.go (launcher test TestCIUsesThePinnedUV)
+  UV_VERSION: "0.13.12"
+  PYTHON_VERSION: "3.12.16"   # keep equal to release.yml
+
+jobs:
+  go:
+    name: Launcher (Go)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: launcher/go.mod
+          cache-dependency-path: launcher/go.mod
+      - name: vet + tests
+        working-directory: launcher
+        run: |
+          go vet ./...
+          go test ./...
+      - name: Compiles for Windows and macOS
+        working-directory: launcher
+        run: |
+          GOOS=windows GOARCH=amd64 go build -o /dev/null .
+          GOOS=darwin GOARCH=arm64 go build -o /dev/null .
+          GOOS=darwin GOARCH=amd64 go build -o /dev/null .
+
+  python:
+    name: Python tests (macos-arm64 lock)
+    runs-on: macos-15
+    timeout-minutes: 15
+    env:
+      PY: .venv/bin/python
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: locks/lock-macos-arm64.txt
+      - name: Locked environment (as the updater builds it) + kerncount from this checkout
+        run: |
+          uv python install --managed-python "$PYTHON_VERSION"
+          uv venv --managed-python --python "$PYTHON_VERSION" .venv
+          uv pip sync --python "$PY" --require-hashes locks/lock-macos-arm64.txt
+          uv pip install --python "$PY" --no-deps -e .
+          uv pip install --python "$PY" pytest
+      - name: Tests
+        env:
+          FULL: ${{ inputs.full && 'true' || 'false' }}
+        run: |
+          if [ "$FULL" = true ]; then "$PY" -m pytest -q -p no:cacheprovider -m ""
+          else "$PY" -m pytest -q -p no:cacheprovider --durations=10
+          fi

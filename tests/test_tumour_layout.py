@@ -399,6 +399,7 @@ def test_reinit_keeps_an_edited_layout_csv(tmp_path, monkeypatch):
     assert list((prj / "_work" / "backups").glob("layout*.csv"))  # the edited version is backed up
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_excluded_tumours_and_their_reasons_are_written_with_the_run(tmp_path, monkeypatch):
     from tumour_synth import SynthTumour, write_ome
 

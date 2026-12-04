@@ -112,6 +112,7 @@ def _paraboloid_labels(vz: float, a0_um: float = 150.0, l_um: float = 30.0, nz: 
     return np.stack([rho2 <= v for v in r2]).astype(np.uint8)
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_mid_section_readouts_are_the_same_for_every_z_step():
     """Review fix: the real data have 1.75 µm (all WT) and 2.36 µm (most KO) z-steps. The same object must give the
     same mid-section mean whatever the z-step: exactly 20 µm, recorded per tumour."""
@@ -177,6 +178,7 @@ def test_cross_sectional_area_and_perimeter_match_the_analytic_mid_section_of_an
 BRIGHTNESS_TOL = 0.03
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_confirmatory_readouts_do_not_move_with_uniform_brightness():
     """Same tumour recorded x0.4 dimmer and x2.5 brighter (clipped at 255): area and perimeter within 3 %."""
     r = {b: _seg(SynthTumour(semi_axes_um=SEMI, voxel_um=VOX, shape=SHAPE, plateau=100, brightness=b)).readouts
@@ -187,6 +189,7 @@ def test_confirmatory_readouts_do_not_move_with_uniform_brightness():
             assert r[b][k] == pytest.approx(r[1.0][k], rel=BRIGHTNESS_TOL), (b, k)
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_confirmatory_readouts_do_not_depend_on_the_z_step():
     """1.75 vs 2.36 µm z-steps (both in the real data): same mid-section thickness in µm, same readouts."""
     out = {}
@@ -399,6 +402,7 @@ def test_a_change_of_the_mid_section_rule_or_scales_re_measures_from_the_cached_
 # ---------------------------------------------------------------- seam 7: analyse -> shape panel
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_analyse_draws_the_shape_panel_and_analyses_area_and_perimeter_as_confirmatory(tmp_path):
     from kerncount.experiment_types import RunOptions, get
     from test_tumour_stats import _settings, synth_table

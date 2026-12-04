@@ -223,6 +223,7 @@ def test_per_n_uses_well_column(tmp_path):
     assert aov.loc[aov["source"] == "well", "df"].iloc[0] == 2  # three wells from the column, not the settings
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_generation_counts_used_has_design_columns(tmp_path):
     from kerncount import generations
     rng = np.random.default_rng(0)

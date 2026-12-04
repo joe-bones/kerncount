@@ -286,6 +286,7 @@ def test_the_threshold_sweep_is_on_by_default():
 # ---------------------------------------------------------------- end to end: run with legacy + sweep
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_run_adds_fiji_columns_and_the_threshold_sweep(tmp_path, monkeypatch):
     from kerncount import cli, settings as settings_mod
     from test_tumour import _experiment

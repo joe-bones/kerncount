@@ -195,6 +195,7 @@ def test_clear_effects_with_equal_variances_are_concordant():
 
 # ---------------------------------------------------------------- seam 4: end-to-end analyse
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_analyse_adds_sensitivity_sheet_long_rows_report_section_and_residual_plots(tmp_path):
     from kerncount.experiment_types import RunOptions, get
     from test_tumour_stats import _settings, _vol_table

@@ -491,6 +491,7 @@ def test_duplicate_raw_images_are_found_cached_and_fail_acceptance(tmp_path):
     assert (nochk.loc[nochk["criterion"] == "no_duplicate_images", "result"] == "not applicable").all()
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_duplicates_in_generation_about_and_manifest(tmp_path):
     rng = np.random.default_rng(8)
     tab = _gen_table(rng)
@@ -513,6 +514,7 @@ def test_duplicates_in_generation_about_and_manifest(tmp_path):
 
 # ---------------------------------------------------------------- contracts
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_manifest_lists_every_file_with_new_outputs(tmp_path):
     rng = np.random.default_rng(9)
     out, _ = _build(tmp_path, _gen_table(rng))
@@ -530,6 +532,7 @@ def test_manifest_lists_every_file_with_new_outputs(tmp_path):
     assert list(sl.columns) == manifest.STATS_LONG_COLUMNS
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_one_n_readout_with_values_in_only_one_condition_is_not_testable(tmp_path):
     """Single-n Ki-67 slice with few positive nuclei: a readout has values for one condition only. The all-n two-way
     placeholder used to write an empty *_twoway_pairs.csv and pd.read_csv raised EmptyDataError."""

@@ -335,6 +335,7 @@ def test_lock_hash_covers_the_settings_that_define_the_confirmatory_readouts():
     assert results.lock(_settings())[1]["measurement"]["mid_section_um"] == 20.0
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_report_states_mid_section_and_the_acquisition_metadata_or_not_recorded(tmp_path):
     """Review fix (ADR 0002 amendment): section thickness and the z-range rule are experiment metadata, printed in
     the report's About section ('not recorded' while empty); the mid-section thickness rule is stated."""

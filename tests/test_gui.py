@@ -449,6 +449,7 @@ def ki_srv(tmp_path_factory):
     s.close()
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_tuning_endpoints_are_blinded(ki_srv):
     srv, prj = ki_srv
     code, info = srv.call("/api/tuning/info", exp="Ki")
@@ -483,6 +484,7 @@ def test_tuning_endpoints_are_blinded(ki_srv):
     assert srv.call("/api/tuning/unlock", body={"experiment": "Ki", "channel": "Ki67", "measure": "mean"})[0] == 400
 
 
+@pytest.mark.slow  # uses the ki_srv fixture (a whole pipeline run, about a minute)
 def test_sample_lock_read_files_never_leaks_conditions(ki_srv):
     """I4: the whole path a curious user could take after tuning: sample -> lock -> read every file the page can
     reach. No response may name a condition, an n, a source file or a field id of the sample."""
@@ -535,6 +537,7 @@ def test_sample_lock_read_files_never_leaks_conditions(ki_srv):
     srv.call("/api/tuning/unlock", body={"experiment": "Ki", "channel": "Ki67", "measure": "mean"})
 
 
+@pytest.mark.slow  # uses the ki_srv fixture (a whole pipeline run, about a minute)
 def test_review_overlay_and_intensity_page(ki_srv):
     srv, prj = ki_srv
     code, rv = srv.call("/api/review", exp="Ki")

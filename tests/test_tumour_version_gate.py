@@ -206,6 +206,7 @@ def test_a_plan_change_and_a_version_change_are_reported_together(tmp_path, home
 
 # ---------------------------------------------------------------- tumour: the run logs a `version` row + report
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_the_run_logs_a_version_row_printed_in_the_report(tmp_path, home):
     import numpy as np
 
@@ -238,6 +239,7 @@ def test_the_run_logs_a_version_row_printed_in_the_report(tmp_path, home):
     assert lock_log.status(tmp_path, h)["locked"]
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_a_run_that_crashes_mid_way_keeps_the_old_provenance(tmp_path, home, monkeypatch):
     """provenance.json is written last: a crash must not stamp the running version on the old results."""
     import numpy as np

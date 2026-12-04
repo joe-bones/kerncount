@@ -182,6 +182,7 @@ def test_more_n_sane():
 
 # ---------------------------------------------------------------- outputs and odd designs
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_run_writes_everything_and_load(tmp_path):
     df = simulate(np.random.default_rng(5), n=4, drop={("n2", "LyoVec", i) for i in range(1, 13)})
     out = tmp_path / "prj" / "sampling" / "g1"
@@ -211,6 +212,7 @@ def test_run_writes_everything_and_load(tmp_path):
     assert al["recommended"].sum() == 1 and (al.loc[al["recommended"], "wells_used"] <= 24).all()
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_unbalanced_single_well_and_random_positions_do_not_crash(tmp_path):
     rng = np.random.default_rng(6)
     drop = {("n1", "miR-0", 12), ("n2", "Control", 3), ("n3", "miR-2", 7), ("n3", "miR-2", 8)}
@@ -275,6 +277,7 @@ def test_evaluate_uses_the_family_adjusted_level_by_default(plan):
     assert pts[2]["t_critical"] == pytest.approx(stats.t.ppf(0.975, pts[2]["x"] - 1))
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_tables_and_report_use_the_same_test(tmp_path):
     df = simulate(np.random.default_rng(7), n=4)
     out = tmp_path / "g1"
@@ -364,6 +367,7 @@ def test_sampling_blocks_per_cell_line_without_enforced_failures(tmp_path):
     assert [b[0] for b in blocks] == ["U251 + unlabelled"]
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_plan_per_cell_line_load_and_page(tmp_path):
     from kerncount import gui
 

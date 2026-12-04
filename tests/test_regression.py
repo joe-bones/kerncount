@@ -233,6 +233,7 @@ def tumour_runs(tmp_path_factory):
     return root
 
 
+@pytest.mark.slow  # > 3 s: runs in the full set (ci.yml 'full'), not on every push
 def test_two_runs_of_the_same_data_are_identical(tumour_runs):
     a, b = tumour_runs / "a", tumour_runs / "b"
     res = reg.compare(a, b)
@@ -243,6 +244,7 @@ def test_two_runs_of_the_same_data_are_identical(tumour_runs):
     assert not (a / "tumour" / "review_key.csv").exists()
 
 
+@pytest.mark.slow  # uses the tumour_runs fixture (a whole pipeline run, about a minute)
 def test_a_perturbed_setting_produces_a_readable_diff(tumour_runs):
     res = reg.compare(tumour_runs / "a", tumour_runs / "c")
     assert not res.equal
