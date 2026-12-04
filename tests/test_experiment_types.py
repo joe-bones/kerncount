@@ -7,7 +7,7 @@ from kerncount import experiment_types, settings
 
 
 def test_type_omitted_selects_cell_count(tmp_path):
-    (tmp_path / "settings.toml").write_text('[project]\nraw_dir = "raw"\n')
+    (tmp_path / "settings.toml").write_text('[project]\nraw_dir = "raw"\n', encoding="utf-8")
     t = experiment_types.of(settings.load(tmp_path))
     assert t.name == "cell_count"
 
@@ -25,10 +25,10 @@ def _workspace(tmp_path, monkeypatch, exp="expA"):
 
 def _set_type(prj, name):
     sp = prj / "settings.toml"
-    text = sp.read_text()
+    text = sp.read_text(encoding="utf-8")
     old = 'type = "cell_count"'
     sp.write_text(text.replace(old, f'type = "{name}"') if old in text
-                  else text.replace("[experiment]", f'[experiment]\ntype = "{name}"', 1))
+                  else text.replace("[experiment]", f'[experiment]\ntype = "{name}"', 1), encoding="utf-8")
 
 
 def test_unknown_type_names_the_valid_types(tmp_path, monkeypatch):
@@ -61,7 +61,7 @@ class _Spheres(experiment_types.ExperimentType):
         return table
 
     def analyse(self, project_dir, table, settings, options):
-        (project_dir / "mean.txt").write_text(f"{table['size'].mean()} rebuild={options.rebuild}")
+        (project_dir / "mean.txt").write_text(f"{table['size'].mean()} rebuild={options.rebuild}", encoding="utf-8")
 
 
 def test_selected_type_drives_init_and_run(tmp_path, monkeypatch):
@@ -76,7 +76,7 @@ def test_selected_type_drives_init_and_run(tmp_path, monkeypatch):
     assert list(pd.read_csv(prj / "layout.csv").columns) == ["unit", "file"]
     cli.main(["run", "expA", "--rebuild", "g2"])
     assert pd.read_csv(prj / "units.csv").to_dict("records") == [{"unit": 1, "file": "1.tif", "size": 1.0}]
-    assert (prj / "mean.txt").read_text() == "1.0 rebuild=['g2']"
+    assert (prj / "mean.txt").read_text(encoding="utf-8") == "1.0 rebuild=['g2']"
     assert not (prj / "counts.csv").exists() and not (prj / "generations").exists()
 
 
@@ -142,9 +142,10 @@ def test_existing_project_runs_identically(tmp_path):
         prj.mkdir()
         settings.write_template(prj, raw)
         sp = prj / "settings.toml"
-        text = settings_form.update_text(sp.read_text(), settings_form.coerce({"segmentation": {"backend": "classical"}}))
-        sp.write_text("\n".join(l for l in text.splitlines() if not l.startswith("type =")) + "\n")
-        assert "type" not in settings.tomllib.loads(sp.read_text())["experiment"]
+        text = settings_form.update_text(sp.read_text(encoding="utf-8"),
+                                         settings_form.coerce({"segmentation": {"backend": "classical"}}))
+        sp.write_text("\n".join(l for l in text.splitlines() if not l.startswith("type =")) + "\n", encoding="utf-8")
+        assert "type" not in settings.tomllib.loads(sp.read_text(encoding="utf-8"))["experiment"]
         discover.write_layout(discover.scan(raw), prj / "layout.csv")
     cli.main(["run", str(prjs["via_cli"]), "--no-review"])
     pipeline.run(prjs["direct"], no_review=True)

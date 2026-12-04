@@ -85,8 +85,12 @@ class TumourVolume(ExperimentType):
         from . import lock_log
         from .results import lock
 
+        from .. import version_gate
+
+        # spec §6.3 / D5: results built by another kerncount version are gated like a plan change
+        changed_version = version_gate.check(Path(project_dir), s) if lock_log.results_lock(project_dir) else None
         try:  # review fix: the CLI enforces the analysis-plan lock like the web interface (ADR 0003)
-            note = lock_log.enforce(Path(project_dir), lock(s)[0], options.unlock)
+            note = lock_log.enforce(Path(project_dir), lock(s)[0], options.unlock, changed_version)
         except ValueError as e:  # PlanLocked or a missing reason
             raise SystemExit(str(e)) from None
         if note:

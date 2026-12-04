@@ -53,7 +53,7 @@ def measurements(project_dir: Path, table: pd.DataFrame, settings: dict) -> dict
         pick = _pick(row)
         key = f"{_key(src, ts)}:{','.join(f'{s:g}' for s in sc)}" + (f":main={pick}" if pick != 1 else "")
         path = work / f"{slug(tid)}.sweep.json"
-        cached = json.loads(path.read_text()) if path.exists() else None
+        cached = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
         if cached and cached.get("key") == key:
             res = {float(k): v for k, v in cached["scales"].items()}
         else:
@@ -66,7 +66,7 @@ def measurements(project_dir: Path, table: pd.DataFrame, settings: dict) -> dict
             res = sweep_file(src, ts, sc, ref)
             del ref
             path.write_text(json.dumps({"tumour_id": tid, "key": key, "scales": {f"{k:g}": v for k, v in res.items()}},
-                                       indent=1, default=float))
+                                       indent=1, default=float), encoding="utf-8")
             print(f"  sweep [{i}/{len(table)}] {tid}: {len(sc)} thresholds ({time.time() - t0:.0f} s)", flush=True)
         for s in sc:
             rows[s].append({"tumour_id": tid, **res[s]})

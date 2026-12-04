@@ -41,7 +41,7 @@ def file_hashes(paths, cache_path: Path | None) -> dict[str, str]:
     cache = {}
     if cache_path is not None and cache_path.exists():
         try:
-            cache = json.loads(cache_path.read_text())
+            cache = json.loads(cache_path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             cache = {}
     out, changed = {}, False
@@ -64,7 +64,7 @@ def file_hashes(paths, cache_path: Path | None) -> dict[str, str]:
         changed = True
     if cache_path is not None and changed:
         cache_path.parent.mkdir(parents=True, exist_ok=True)
-        cache_path.write_text(json.dumps(cache, indent=0))
+        cache_path.write_text(json.dumps(cache, indent=0), encoding="utf-8")
     return out
 
 

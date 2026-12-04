@@ -66,12 +66,13 @@ def test_a_attention_lists_unused_files_and_suspect_folders(tmp_path):
     prj = tmp_path
     (prj / "layout.csv").write_text("n_folder,treatment_folder,n,date,timepoint,treatment,include,images,note\n"
                                     "a,lyovec,n1,,,LyoVec,yes,4,9 files are not a multiple of 2 channels: leftover 9.tif skipped\n"
-                                    "a,cntrl,n1,,,Control,yes,4,\n")
+                                    "a,cntrl,n1,,,Control,yes,4,\n", encoding="utf-8")
     (prj / "intensity").mkdir()
     (prj / "intensity" / "alignment.csv").write_text(
         "n,treatment,image,channel,files,shift_px,corr,flags\n"
         "n1,miR-21,1,Ki67,1.tif; 2.tif,0.1,0.05,folder fails the channel check (2 of 2 fields): only one channel, or files mis-paired?\n"
-        "n1,miR-21,2,Ki67,3.tif; 4.tif,0.1,0.04,folder fails the channel check (2 of 2 fields): only one channel, or files mis-paired?\n")
+        "n1,miR-21,2,Ki67,3.tif; 4.tif,0.1,0.04,folder fails the channel check (2 of 2 fields): only one channel, or files mis-paired?\n",
+        encoding="utf-8")
     items = {a["key"]: a for a in gui.attention_items(prj, S, {}, None, [], [])}
     assert "leftover 9.tif" in items["files"]["text"] and items["files"]["level"] == "warn"
     assert "Whole folders fail the channel check (n1 / miR-21)" in items["mispaired"]["text"]

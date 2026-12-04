@@ -1,0 +1,8 @@
+# release bundle written by build.sh (embedded into the launcher)
+bundle/*
+!bundle/README.txt
+app.zip
+
+# local go build output
+/launcher
+/launcher.exe

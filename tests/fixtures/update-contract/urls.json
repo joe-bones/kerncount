@@ -1,0 +1,36 @@
+{
+  "default_base": "https://github.com/joe-bones/kerncount/releases",
+  "build": [
+    {"override": "", "tag": "v0.5.1", "name": "kerncount-0.5.1-py3-none-any.whl",
+     "latest": "https://github.com/joe-bones/kerncount/releases/latest/download/latest.json",
+     "asset": "https://github.com/joe-bones/kerncount/releases/download/v0.5.1/kerncount-0.5.1-py3-none-any.whl"},
+    {"override": "http://127.0.0.1:8123/rel/", "tag": "v0.5.1", "name": "lock-macos-arm64.txt",
+     "latest": "http://127.0.0.1:8123/rel/latest/download/latest.json",
+     "asset": "http://127.0.0.1:8123/rel/download/v0.5.1/lock-macos-arm64.txt"},
+    {"override": "https://example.org/kc-test", "tag": "v1.2.3", "name": "latest.json",
+     "latest": "https://example.org/kc-test/latest/download/latest.json",
+     "asset": "https://example.org/kc-test/download/v1.2.3/latest.json"}
+  ],
+  "allowed": [
+    {"override": "", "url": "https://github.com/joe-bones/kerncount/releases/latest/download/latest.json", "ok": true},
+    {"override": "", "url": "https://github.com/astral-sh/uv/releases/download/0.13.12/uv-aarch64-apple-darwin.tar.gz", "ok": true},
+    {"override": "", "url": "https://objects.githubusercontent.com/x", "ok": true},
+    {"override": "", "url": "https://release-assets.githubusercontent.com/x", "ok": true},
+    {"override": "", "url": "https://api.github.com/repos/x", "ok": true},
+    {"override": "", "url": "http://github.com/x", "ok": false},
+    {"override": "", "url": "https://evil.com/x", "ok": false},
+    {"override": "", "url": "https://github.com.evil.com/x", "ok": false},
+    {"override": "", "url": "https://evilgithubusercontent.com/x", "ok": false},
+    {"override": "", "url": "ftp://github.com/x", "ok": false},
+    {"override": "", "url": "file:///etc/passwd", "ok": false},
+    {"override": "", "url": "http://127.0.0.1:8000/x", "ok": false},
+    {"override": "http://127.0.0.1:8123/rel", "url": "http://127.0.0.1:8123/rel/download/v0.5.1/a.whl", "ok": true},
+    {"override": "http://127.0.0.1:8123/rel", "url": "http://127.0.0.1:8124/x", "ok": false},
+    {"override": "http://localhost:8123/rel", "url": "http://localhost:8123/x", "ok": true},
+    {"override": "http://10.0.0.1:8123/rel", "url": "http://10.0.0.1:8123/rel/x", "ok": false},
+    {"override": "http://127.0.0.1:8123/rel", "url": "https://github.com/x", "ok": true},
+    {"override": "http://127.0.0.1:8123/rel", "url": "http://github.com/x", "ok": false},
+    {"override": "https://example.org/rc", "url": "https://example.org/rc/x", "ok": true},
+    {"override": "https://example.org/rc", "url": "https://example.com/rc/x", "ok": false}
+  ]
+}

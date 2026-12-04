@@ -93,7 +93,7 @@ def test_plan_project_writes_folder(tmp_path):
     p1 = pd.read_csv(out / "plate_1.csv")
     # auto: 2 x sqrt(3) = 3.5 -> 3 per reference; 2 x 2 + 2 x 3 = 10 of 12 wells
     assert (p1["condition"] == "Control").sum() == 3 and (p1["condition"] == "miR-x").sum() == 2
-    assert "--seed 5" in (out / "README.txt").read_text()
+    assert "--seed 5" in (out / "README.txt").read_text(encoding="utf-8")
     assert platemap.project_conditions(prj, st_mod.load(prj))[:2] == ["Control", "LyoVec"]
 
 

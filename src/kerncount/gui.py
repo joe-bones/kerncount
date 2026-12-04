@@ -25,7 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import experiment_types, gui_tumour
+from . import experiment_types, gui_tumour, gui_update
 from . import settings as settings_mod
 from . import settings_form
 from .cli import ANALYSIS, DATA, workspace_root
@@ -205,6 +205,8 @@ class State:
         self.job: Job | None = None
         self.workspace = workspace
         self.httpd: ThreadingHTTPServer | None = None
+        self.exit_code: int | None = None  # 75 = restart requested (the launcher starts kerncount again)
+        self.updater = gui_update.Updater(lambda: self.workspace, read_config, update_config)
 
     def busy(self) -> bool:
         return bool(self.job and self.job.running)
@@ -269,10 +271,35 @@ def default_workspace(arg: str | None) -> Path | None:
         if (d / DATA).is_dir():
             return d
     try:
-        p = Path(json.loads(CONFIG.read_text())["workspace"])
+        p = Path(read_config()["workspace"])
         return p if (p / DATA).is_dir() else None
-    except (OSError, ValueError, KeyError):
+    except (OSError, ValueError, KeyError, TypeError):
         return None
+
+
+_CONFIG_LOCK = threading.Lock()
+
+
+def read_config() -> dict:
+    """The per-user GUI config (workspace, update settings); {} when missing or damaged."""
+    try:
+        c = json.loads(CONFIG.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return c if isinstance(c, dict) else {}
+
+
+def update_config(**changes) -> dict:
+    """Change some keys of the GUI config and keep the others (None removes a key)."""
+    with _CONFIG_LOCK:
+        c = read_config()
+        for k, v in changes.items():
+            if v is None:
+                c.pop(k, None)
+            else:
+                c[k] = v
+        atomic_write(CONFIG, json.dumps(c, indent=1))
+        return c
 
 
 def open_path(p: Path):
@@ -289,7 +316,10 @@ def pick_folder(start: str) -> str:
     code = ("import sys,tkinter as t,tkinter.filedialog as f;r=t.Tk();r.withdraw();r.attributes('-topmost',True);"
             "print(f.askdirectory(initialdir=sys.argv[1] or None,title='Choose the kerncount workspace folder'))")
     try:
-        r = subprocess.run([sys.executable, "-c", code, start], capture_output=True, text=True, timeout=600)
+        # the chosen path comes back through a pipe: UTF-8 both ends, not the Windows code page (cp1252 can't
+        # carry most non-Latin folder names)
+        r = subprocess.run([sys.executable, "-c", code, start], capture_output=True, text=True, encoding="utf-8",
+                           env=dict(os.environ, PYTHONIOENCODING="utf-8"), timeout=600)
     except subprocess.TimeoutExpired:
         return ""
     if r.returncode != 0:
@@ -1223,6 +1253,12 @@ def make_handler(state: State):
                 if f.parent == WEB and f.is_file():
                     return self._send(200, f.read_bytes(), mimetypes.guess_type(f.name)[0] or "application/octet-stream")
                 return self._send(404, {"error": "not found"})
+            # no token: the launcher's health check, and the page polling across a restart (its token is the old
+            # server's); they only say which version runs
+            if u.path == "/api/health":
+                return self._send(200, gui_update.health())
+            if u.path == "/api/version":
+                return self._send(200, {"version": gui_update.running_version()})
             if not self._token_ok(q):
                 return self._send(403, {"error": "bad token - reload the page"})
             arg = lambda k, d="": q.get(k, [d])[0]  # noqa: E731
@@ -1264,6 +1300,13 @@ def make_handler(state: State):
                 j = state.job
                 lines = j.log[since:] if j else []
                 return dict(lines=lines, next=since + len(lines))
+            if path == "/api/update/status":
+                run = arg("run")
+                return state.updater.status(int(arg("since", "0") or 0), int(run) if run.isdigit() else None)
+            if path == "/api/update/releases":
+                return dict(releases=state.updater.releases())
+            if path == "/api/update/log":
+                return state.updater.log_text()
             prj = state.project(arg("exp"))
             if path == "/api/project":
                 return project_info(prj)
@@ -1346,7 +1389,7 @@ def make_handler(state: State):
                 if not (p / DATA).is_dir():
                     raise ValueError(f"{p} has no 'data' folder inside it (tick 'create' to make one)")
                 state.workspace = p.resolve()
-                CONFIG.write_text(json.dumps({"workspace": str(state.workspace)}))
+                update_config(workspace=str(state.workspace))
                 return "workspace set"
             if path == "/api/browse":
                 return dict(path=pick_folder(str(state.workspace or "")))
@@ -1364,10 +1407,19 @@ def make_handler(state: State):
                     state.job.proc.terminate()
                 return "stopping"
             if path == "/api/quit":
-                if state.busy():
-                    state.job.proc.terminate()
-                threading.Thread(target=state.httpd.shutdown, daemon=True).start()
+                stop_server(state)
                 return "kerncount has stopped - you can close this tab"
+            if path == "/api/update/restart":
+                # "Restart now": the same way out as Quit, then exit code 75; never while a job runs
+                if state.busy():
+                    raise ValueError("a job is running - wait for it to finish (or press Stop) before restarting")
+                why = state.updater.restart_refusal()
+                if why:
+                    raise ValueError(why)
+                stop_server(state, gui_update.EXIT_RESTART)
+                return "kerncount is restarting"
+            if path.startswith("/api/update/"):
+                return self._update(path.removeprefix("/api/update/"), body)
             if path == "/api/start":
                 exp = body.get("experiment", "")
                 state.project(exp)
@@ -1475,7 +1527,45 @@ def make_handler(state: State):
                 return make_platemap(prj, body)
             raise ValueError(f"unknown request {path}")
 
+        def _update(self, what, body):
+            up = state.updater
+            v = str(body.get("version", ""))
+            if what == "check":
+                up.check_async(force=True)
+                return "checking for updates"
+            if what == "settings":
+                return dict(ok=True, message="saved", settings=up.set_settings(body))
+            if what in ("prepare", "retry"):
+                return up.update(v)
+            if what == "decline":
+                return up.decline(v)
+            if what == "cancel":
+                return up.cancel()
+            if what == "install":
+                return up.install_other(v, body.get("confirm") is True)
+            if what == "open_log":
+                p = gui_update.ulog.log_path(up.home)
+                if not p.is_file():
+                    raise ValueError("there is no update.log yet")
+                open_path(p)
+                return "opened update.log"
+            raise ValueError(f"unknown request /api/update/{what}")
+
     return Handler
+
+
+def stop_server(state: State, exit_code: int | None = None) -> None:
+    """Quit and "Restart now": stop a running job and an update being prepared, then shut the server down."""
+    if exit_code is not None:
+        state.exit_code = exit_code
+    if state.busy():
+        state.job.proc.terminate()
+
+    def stop():
+        state.updater.stop()
+        time.sleep(0.3)  # let the answer to this request reach the page before the process ends
+        state.httpd.shutdown()
+    threading.Thread(target=stop, daemon=True).start()
 
 
 def _warm_up():
@@ -1495,11 +1585,15 @@ def serve(workspace: str | None = None, port: int = 8765, open_browser: bool = T
         except OSError:
             continue
     state.httpd = httpd
+    actual = httpd.server_address[1]
+    gui_update.write_started(actual)  # listening: tells the launcher this version is up (only under the launcher)
     threading.Thread(target=_warm_up, daemon=True).start()
-    url =f"http://127.0.0.1:{httpd.server_address[1]}/"
+    state.updater.start()
+    url = f"http://127.0.0.1:{actual}/"
     print(f"kerncount is open in your browser at {url}\n"
           "Keep this window open while you work; close it (or press Quit on the page) to stop.", flush=True)
-    if open_browser:
+    # after a restart (--no-browser --port <same>) the old tab reloads itself; if that port was taken, open a tab
+    if open_browser or (port and actual != port and gui_update.paths.launcher_protocol() > 0):
         threading.Timer(0.5, webbrowser.open, (url,)).start()
     try:
         httpd.serve_forever()
@@ -1508,3 +1602,7 @@ def serve(workspace: str | None = None, port: int = 8765, open_browser: bool = T
     finally:
         if state.busy():
             state.job.proc.terminate()
+        state.updater.stop()
+        httpd.server_close()
+    if state.exit_code is not None:
+        raise SystemExit(state.exit_code)

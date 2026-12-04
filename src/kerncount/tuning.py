@@ -111,7 +111,7 @@ class _Project:
 
         p = self.path / "_work" / "flatfield" / f"{intensity._slug(n)}__{intensity._slug(channel)}.json"
         if self.prj.settings["intensity"].get("flatfield", "auto") != "off" and p.exists():
-            return flatfield.FlatField.from_dict(json.loads(p.read_text())["flat"])
+            return flatfield.FlatField.from_dict(json.loads(p.read_text(encoding="utf-8"))["flat"])
         return None
 
 
@@ -242,7 +242,7 @@ def _base_image(p: _Project, field_id: str, ch: str) -> np.ndarray:
         from . import intensity, settings as settings_mod
 
         f = p.field(field_id)
-        meta = json.loads(f["meta"].read_text())
+        meta = json.loads(f["meta"].read_text(encoding="utf-8"))
         nch = int(meta.get("n_channels", 1))
         c = [x.lower() for x in settings_mod.channel_names(p.prj.settings, nch)].index(ch.lower())
         img = intensity.channel_image(f["rec"], c).astype(np.float32)

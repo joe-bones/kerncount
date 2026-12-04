@@ -429,12 +429,12 @@ def measure(project_dir, layout: pd.DataFrame, settings: dict, measurements: pd.
             continue
         pick = corr.picks.get(tid, (1, ""))[0]
         meta = prj / WORK / f"{slug(tid)}.json"
-        mkey = json.loads(meta.read_text()).get("key", "") if meta.exists() else ""
+        mkey = json.loads(meta.read_text(encoding="utf-8")).get("key", "") if meta.exists() else ""
         qkey = hashlib.sha1(json.dumps({"m": mkey, "pick": pick, "qc": opts, "v": QC_VERSION},
                                        sort_keys=True, default=str).encode()).hexdigest()[:16]
         rsig = f"{qkey}:{code_of[tid]}:{px}:{quality}"
         cache_p = prj / WORK / f"{slug(tid)}.qc.json"
-        cached: dict = json.loads(cache_p.read_text()) if cache_p.exists() else {}
+        cached: dict = json.loads(cache_p.read_text(encoding="utf-8")) if cache_p.exists() else {}
         img = rd / f"{code_of[tid]}.jpg"
         fresh = cached.get("key") == qkey
         need_img = render and not (img.exists() and fresh and cached.get("review") == rsig)
@@ -454,7 +454,7 @@ def measure(project_dir, layout: pd.DataFrame, settings: dict, measurements: pd.
                 review.render(stack, labels, centre, code_of[tid], img, (vox[1], vox[2]), px, quality)
                 res["review"] = rsig
             del labels, stack
-            cache_p.write_text(json.dumps(res, indent=1, default=float))
+            cache_p.write_text(json.dumps(res, indent=1, default=float), encoding="utf-8")
             print(f"  QC [{i}/{len(included)}] {tid}: {q['qc_flags'] or 'no flags'} ({time.time() - t0:.0f} s)",
                   flush=True)
         rows.append({"tumour_id": tid, "main_mass_object": pick, **res["qc"]})

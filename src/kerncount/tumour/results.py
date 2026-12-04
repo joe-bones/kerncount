@@ -111,14 +111,23 @@ def _prism(table: pd.DataFrame, facs: list[Factor], values: pd.Series) -> pd.Dat
 
 def analyse(project_dir: Path, table: pd.DataFrame, settings: dict) -> list[str]:
     """Run the pre-registered statistics on every declared readout; write all outputs; return report lines."""
+    from .. import provenance
     from ..manifest import write_stats_long
 
     out = Path(project_dir)
+    from .. import version_gate
+    from . import lock_log  # ticket 10: a rebuild with another plan (and any unlock) is logged and reported
+
+    # spec §6.3: results built by another kerncount version -> a `version` row (read before provenance.json is
+    # replaced by this run's)
+    changed_version = version_gate.check(out, details=False) if lock_log.results_lock(out) else None
+    # spec D6: collected now, written only after every output exists, so a crash mid-run leaves the old
+    # provenance.json (and the version gate keeps applying) instead of stamping this version on old results.
+    prov = provenance.collect(out, settings)
     facs = factors(settings)
     focus = normalise_by(settings, facs)
     h, spec = lock(settings)
-    from . import lock_log  # ticket 10: a rebuild with another plan (and any unlock) is logged and reported
-
+    lock_log.record_version(out, changed_version, h)
     lock_log.record_run(out, h)
     names = {f.name for f in facs}
     fams: list[Family] = []
@@ -181,6 +190,7 @@ def analyse(project_dir: Path, table: pd.DataFrame, settings: dict) -> list[str]
     write_stats_long(out, stats_rows)
     lines = _about(settings, h, spec, fams, notes, table, facs, blocks_seen[0] if blocks_seen else None)
     lines += lock_log.report_lines(out)
+    lines += provenance.about_lines(prov)
     _excel(out, lines, tum, stats_rows, all_means, fams)
     report = _report(out, lines, all_res)
     _sensitivity_outputs(out, report, all_sens, n_perm, seed)
@@ -196,6 +206,7 @@ def analyse(project_dir: Path, table: pd.DataFrame, settings: dict) -> list[str]
     from . import qc  # ticket 06: flow table, sensitivity without flagged tumours, A-B hemisphere check
 
     written += qc.analyse(out, table, settings, facs, fams, report, h)
+    provenance.write_collected(out, prov)
     print("\n".join(x for x in lines if x.startswith(("Tumour statistics", "Readouts", "Levels without", "NOTE"))))
     return [str(out / "stats_long.csv"), str(out / "results.xlsx"), str(report), *written]
 

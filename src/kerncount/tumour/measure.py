@@ -103,7 +103,8 @@ def measure(project_dir: Path, layout: pd.DataFrame, settings: dict, resegment: 
             raise SystemExit(f"{tid}: raw file not found: {src}")
         key, lkey = _key(src, ts), labels_key(src, ts)
         meta, lab = work / f"{slug(tid)}.json", labels_path(prj, tid)
-        cached = json.loads(meta.read_text()) if meta.exists() and lab.exists() and not resegment else None
+        cached = (json.loads(meta.read_text(encoding="utf-8")) if meta.exists() and lab.exists() and not resegment
+                  else None)
         if cached and cached.get("key") == key:
             rows.append({"tumour_id": tid, **cached["readouts"]})
             continue
@@ -112,7 +113,7 @@ def measure(project_dir: Path, layout: pd.DataFrame, settings: dict, resegment: 
             vox = (float(ro["voxel_z_um"]), float(ro["voxel_y_um"]), float(ro["voxel_x_um"]))
             ro = {**ro, **shape.label_readouts(tifffile.imread(lab), vox, ShapeOptions.from_settings(ts))}
             meta.write_text(json.dumps({"tumour_id": tid, "file": row["file"], "key": key, "labels_key": lkey,
-                                        "readouts": ro}, indent=1, default=float))
+                                        "readouts": ro}, indent=1, default=float), encoding="utf-8")
             rows.append({"tumour_id": tid, **ro})
             print(f"  [{i}/{len(included)}] {tid}: readouts re-derived from the cached labels", flush=True)
             continue
@@ -123,7 +124,7 @@ def measure(project_dir: Path, layout: pd.DataFrame, settings: dict, resegment: 
             raise SystemExit(f"{tid}: {e}") from None
         tifffile.imwrite(lab, seg.labels, compression="zlib", compressionargs={"level": 6})
         meta.write_text(json.dumps({"tumour_id": tid, "file": row["file"], "key": key, "labels_key": lkey,
-                                    "readouts": seg.readouts}, indent=1, default=float))
+                                    "readouts": seg.readouts}, indent=1, default=float), encoding="utf-8")
         rows.append({"tumour_id": tid, **seg.readouts})
         print(f"  [{i}/{len(included)}] {tid}: main mass {seg.readouts['main_mass_volume_um3'] / 1e9:.4g} mm³ "
               f"(threshold {seg.readouts['threshold']:.1f}, {time.time() - t0:.0f} s)", flush=True)

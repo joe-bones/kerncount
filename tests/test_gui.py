@@ -108,6 +108,7 @@ def test_names_starting_with_a_dash_are_never_options(monkeypatch):
 
 # ================================================================ HTTP server: endpoints, security, blinding
 
+import os  # noqa: E402
 import json  # noqa: E402
 import shutil  # noqa: E402
 import subprocess  # noqa: E402
@@ -254,7 +255,7 @@ def test_csp_frame_and_no_inline_script(srv):
     assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html)  # every script is a file from /static
     assert 'name="kerncount-token"' in html
     for f in list(WEB.glob("*.js")) + [WEB / "index.html"]:  # no inline event handlers left anywhere
-        text = f.read_text()
+        text = f.read_text(encoding="utf-8")
         hits = re.findall(r'(?<![\w-])on(?:click|change|input|dblclick|error|load|submit|key\w+|mouse\w+)=["\']', text)
         assert not hits, (f.name, hits[:3])
         assert "javascript:" not in text, f.name
@@ -262,9 +263,13 @@ def test_csp_frame_and_no_inline_script(srv):
 
 def test_project_files_are_never_active_content(srv):
     prj = srv.state.workspace / "analysis" / "E"
+    # a header-hostile name: '"' where the OS allows it in a file name; Windows forbids '"' (the quoting of '"' and
+    # '\\' is checked on content_disposition directly below), so there a ';' and "'" name goes over HTTP instead
+    hostile = ('say "hi".csv', "say%20%22hi%22.csv") if os.name != "nt" else ("say 'hi'; ok.csv",
+                                                                             "say%20%27hi%27%3B%20ok.csv")
     for name, body in (("evil.html", "<script>alert(1)</script>"), ("evil.svg", "<svg onload='x()'/>"),
                        ("evil.xml", "<x/>"), ("evil.js", "x()"), ("evil.htm", "<b>"), ("dose≥5.csv", "a,b\n1,2\n"),
-                       ('say "hi".csv', "a\n1\n"), ("plain.csv", "a\n1\n"), ("pic.png", "png")):
+                       (hostile[0], "a\n1\n"), ("plain.csv", "a\n1\n"), ("pic.png", "png")):
         _write(prj / "files" / name, body)
     for name in ("evil.html", "evil.svg", "evil.xml", "evil.js", "evil.htm"):
         code, h, body = _raw(srv, "/file", exp="E", path=f"files/{name}")
@@ -274,13 +279,13 @@ def test_project_files_are_never_active_content(srv):
     code, h, _ = _raw(srv, "/file", exp="E", path="files/plain.csv")
     assert code == 200 and h["Content-Type"].startswith("text/plain") and "Content-Disposition" not in h
     # RFC 5987 names: an ASCII fallback plus the exact UTF-8 name; built before the status line is sent
-    for name, quoted in (("dose≥5.csv", "dose%E2%89%A55.csv"), ('say "hi".csv', "say%20%22hi%22.csv")):
+    for name, quoted in (("dose≥5.csv", "dose%E2%89%A55.csv"), hostile):
         code, h, body = _raw(srv, "/file", exp="E", path=f"files/{name}", dl="1")
         cd = h["Content-Disposition"]
         assert code == 200 and body and cd.startswith('attachment; filename="'), cd
         assert f"filename*=UTF-8''{quoted}" in cd, cd
         fallback = cd.split('filename="', 1)[1].split('"', 1)[0]
-        assert fallback.isascii() and '"' not in fallback and "\\" not in fallback
+        assert fallback.isascii() and not set(fallback) & set('"\\;')
     assert gui.content_disposition('a"b\\c;d.csv').startswith('attachment; filename="a_b_c_d.csv"')
 
 
@@ -296,18 +301,19 @@ def test_paths_are_confined_to_the_project(srv):
 
 
 def test_static_files_and_javascript_syntax(srv):
-    for f in ("app.js", "results.js", "intensity.js", "plan.js", "app.css"):
+    for f in ("app.js", "results.js", "intensity.js", "plan.js", "update.js", "app.css"):
         assert srv.call(f"/static/{f}", token=False)[0] == 200, f
-    page = (WEB / "index.html").read_text()
-    for f in ("app.js", "results.js", "intensity.js", "plan.js"):
+    page = (WEB / "index.html").read_text(encoding="utf-8")
+    for f in ("app.js", "results.js", "intensity.js", "plan.js", "update.js"):
         assert f"/static/{f}" in page
     node = shutil.which("node")
     if node:
         for f in WEB.glob("*.js"):
-            r = subprocess.run([node, "--check", str(f)], capture_output=True, text=True)
+            r = subprocess.run([node, "--check", str(f)], capture_output=True, text=True,
+                               encoding="utf-8")
             assert r.returncode == 0, r.stderr
     for f in WEB.glob("*.js"):  # in-page confirmations only
-        text = f.read_text()
+        text = f.read_text(encoding="utf-8")
         assert "window.confirm" not in text and "window.alert" not in text and "alert(" not in text, f.name
 
 
@@ -433,9 +439,9 @@ def ki_srv(tmp_path_factory):
     prj.mkdir(parents=True)
     settings.write_template(prj, raw)
     sp = prj / "settings.toml"
-    sp.write_text(settings_form.update_text(sp.read_text(), settings_form.coerce({
+    sp.write_text(settings_form.update_text(sp.read_text(encoding="utf-8"), settings_form.coerce({
         "channels": {"files": "interleaved", "file_order": "Ki67, DAPI", "segment": "DAPI"},
-        "segmentation": {"backend": "classical"}})))
+        "segmentation": {"backend": "classical"}})), encoding="utf-8")
     discover.write_layout(discover.scan(raw, files="interleaved", n_channels=2), prj / "layout.csv")
     pipeline.run(prj, no_review=True)
     s = Server(ws)
@@ -466,9 +472,9 @@ def test_tuning_endpoints_are_blinded(ki_srv):
     blob = json.dumps([smp, pv, lk, rng, {k: v for k, v in info2.items() if k != "scopes"}])
     for secret in ("Control", "LyoVec", "cntrl", "lyovec", ".tif", *ns):
         assert secret not in blob, secret
-    stored = json.loads((prj / "cutoffs.json").read_text())
+    stored = json.loads((prj / "cutoffs.json").read_text(encoding="utf-8"))
     assert "field_files" not in stored["locks"][0] and stored["locks"][0]["fields"] == 4  # a count, no ids
-    trail = json.loads((prj / "_work" / "cutoff_fields.json").read_text())
+    trail = json.loads((prj / "_work" / "cutoff_fields.json").read_text(encoding="utf-8"))
     assert trail["locks"][-1]["field_files"]  # the audit trail keeps the files; the page never sees them
     assert srv.call("/api/tuning/render", exp="Ki", field="f_nope", channel="Ki67", cutoff="1")[0] == 400
     assert srv.call("/api/tuning/lock", body={"experiment": "Ki", "channel": "Ki67", "cutoff": 1, "field_ids": []})[0] == 400
@@ -494,10 +500,10 @@ def test_sample_lock_read_files_never_leaks_conditions(ki_srv):
                                                   "measure": "mean", "field_ids": ids})
     assert code == 200
     # legacy cutoffs.json written by an older version: field ids and files inside the lock
-    raw = json.loads((prj / "cutoffs.json").read_text())
+    raw = json.loads((prj / "cutoffs.json").read_text(encoding="utf-8"))
     raw["locks"][0]["fields"] = list(ids)
     raw["locks"][0]["field_files"] = [{"field_id": ids[0], "files": ["/x/cntrl/1.tif"]}]
-    (prj / "cutoffs.json").write_text(json.dumps(raw))
+    (prj / "cutoffs.json").write_text(json.dumps(raw), encoding="utf-8")
     secrets_ = ("Control", "LyoVec", "cntrl", "lyovec", ".tif", *ns, *ids)
     seen = []
     for path in ("cutoffs.json", "_work/cutoff_fields.json", "_work/tuning_salt", "_work"):
@@ -514,7 +520,7 @@ def test_sample_lock_read_files_never_leaks_conditions(ki_srv):
     blob = json.dumps(seen, default=str)
     for s in secrets_:
         assert s not in blob, s
-    assert "field_files" not in json.loads((prj / "cutoffs.json").read_text())["locks"][0]
+    assert "field_files" not in json.loads((prj / "cutoffs.json").read_text(encoding="utf-8"))["locks"][0]
     assert not (prj / "_work" / "tuning_salt").exists()
     # per-session ids: a new session (new salt) gives other ids for the same fields
     old = tuning._SESSION_SALT
@@ -548,7 +554,7 @@ def test_reset_and_replace_from_the_page_keep_backups(tmp_path):
     ws = tmp_path / "ws"
     prj = _results_project(ws, exp="B")
     st = prj / "settings.toml"
-    st.write_text(st.read_text() + "\n# hand edit\n")
+    st.write_text(st.read_text(encoding="utf-8") + "\n# hand edit\n", encoding="utf-8")
     _write(prj / "layout.csv", "n,treatment,images\nn1,Control,12\n")
     _write(prj / "layout.new.csv", "n,treatment,images\nn1,Control,12\nn1,LyoVec,12\n")
     s = Server(ws)
@@ -556,11 +562,12 @@ def test_reset_and_replace_from_the_page_keep_backups(tmp_path):
         code, r = s.call("/api/settings_reset", body={"experiment": "B"})
         assert code == 200 and "_work/backups/settings_" in r["message"], r
         kept = list((prj / "_work" / "backups").glob("settings_*.toml"))
-        assert len(kept) == 1 and "# hand edit" in kept[0].read_text() and "# hand edit" not in st.read_text()
+        assert len(kept) == 1 and "# hand edit" in kept[0].read_text(encoding="utf-8")
+        assert "# hand edit" not in st.read_text(encoding="utf-8")
         code, r = s.call("/api/layout_use_new", body={"experiment": "B"})
         assert code == 200 and "_work/backups/layout_" in r["message"], r
-        assert "LyoVec" in (prj / "layout.csv").read_text()
-        assert "LyoVec" not in next((prj / "_work" / "backups").glob("layout_*.csv")).read_text()
+        assert "LyoVec" in (prj / "layout.csv").read_text(encoding="utf-8")
+        assert "LyoVec" not in next((prj / "_work" / "backups").glob("layout_*.csv")).read_text(encoding="utf-8")
         # the backups are internal: not served to the page
         assert s.call("/file", exp="B", path="_work/backups/" + kept[0].name)[0] == 403
         # settings saves are atomic and locked (no temp files left)

@@ -186,19 +186,19 @@ def test_run_writes_everything_and_load(tmp_path):
     df = simulate(np.random.default_rng(5), n=4, drop={("n2", "LyoVec", i) for i in range(1, 13)})
     out = tmp_path / "prj" / "sampling" / "g1"
     (out).mkdir(parents=True)
-    (out / "REPORT.txt").write_text("How many images are needed?\nold report\n")
+    (out / "REPORT.txt").write_text("How many images are needed?\nold report\n", encoding="utf-8")
     planner.run(df, _settings(), out, sims=500)
     for f in ("planner.json", "design_forward.csv", "mde.csv", "cost_frontier.csv", "allocation.csv", "more_n.csv",
               "manifest.json", "variance_components.png", "power_vs_n.png", "ci_width_vs_fields.png",
               "cost_frontier.png", "more_n.png"):
         assert (out / f).exists(), f
-    rep = (out / "REPORT.txt").read_text()
+    rep = (out / "REPORT.txt").read_text(encoding="utf-8")
     assert rep.startswith("Recommendations for the next experiment") and "old report" in rep
     assert "n2 lacks LyoVec" in rep and "NOT a stopping rule" in rep
     planner.run(df, _settings(), out, sims=500)  # re-run replaces, does not stack, the recommendations
-    rep2 = (out / "REPORT.txt").read_text()
+    rep2 = (out / "REPORT.txt").read_text(encoding="utf-8")
     assert rep2.count("Recommendations for the next experiment") == 1 and "old report" in rep2
-    man = json.loads((out / "manifest.json").read_text())["files"]
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))["files"]
     assert {"path", "kind", "title", "description"} <= set(man[0])
     assert any(m["path"] == "more_n.png" for m in man)
     p = planner.load(tmp_path / "prj")
@@ -285,11 +285,11 @@ def test_tables_and_report_use_the_same_test(tmp_path):
               & (mde["fields_per_well"] == 6)].iloc[0]
     ev = planner.evaluate(plan, 5, 2, 6, 0.7)
     assert row["mde_ratio_mid"] == pytest.approx(ev["mde_ratio"]["mid"], abs=0.01)  # coarse grid, same test
-    rep = (out / "REPORT.txt").read_text()
+    rep = (out / "REPORT.txt").read_text(encoding="utf-8")
     assert "chance of a STAR" in rep and "single-step multivariate t" in rep
     plan2 = planner.run(df, _settings(planner={"adjust_for_family": False}), tmp_path / "g2", sims=300)
     assert plan2["options"]["adjust_for_family"] is False
-    rep2 = (tmp_path / "g2" / "REPORT.txt").read_text()
+    rep2 = (tmp_path / "g2" / "REPORT.txt").read_text(encoding="utf-8")
     assert "unadjusted ratio paired t-test" in rep2
     m2 = pd.read_csv(tmp_path / "g2" / "mde.csv")
     row2 = m2[(m2["reference"] == key[0]) & (m2["class"] == key[1]) & (m2["n"] == 5) & (m2["wells"] == 2)
@@ -374,10 +374,10 @@ def test_plan_per_cell_line_load_and_page(tmp_path):
                     excluded_ns=["n9"])
     (root / "cell_lines.json").write_text(json.dumps({"cell_lines": [
         {"cell_line": "U251", "path": "U251", "n_count": 3}, {"cell_line": "LN229", "path": "LN229", "n_count": 3}],
-        "excluded_ns": ["n9"]}))
+        "excluded_ns": ["n9"]}), encoding="utf-8")
     assert planner.load(prj, "g1", "LN229")["cell_line"] == "LN229"
     assert planner.load(prj)["cell_line"] == "U251"  # default: the first line
-    rep = (root / "LN229" / "REPORT.txt").read_text()
+    rep = (root / "LN229" / "REPORT.txt").read_text(encoding="utf-8")
     assert "cell line LN229 only" in rep and "n9 left out" in rep
     info = gui.planner_info(prj, "g1", "LN229")
     assert info["cell_line"] == "LN229" and [c["cell_line"] for c in info["cell_lines"]] == ["U251", "LN229"]

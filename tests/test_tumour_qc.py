@@ -250,7 +250,7 @@ def test_sensitivity_without_flagged_tumours_is_reported_beside_the_primary_with
     st = pd.read_csv(tmp_path / "stats_long.csv")
     wf = st[st.family == "F1 (without flagged)"]
     assert len(wf) and (wf["significance"].fillna("") == "").all()  # sensitivity rows never carry stars
-    report = (tmp_path / "stats_report.md").read_text()
+    report = (tmp_path / "stats_report.md").read_text(encoding="utf-8")
     assert "## QC and problem tumours" in report and "out of focus" in report and "without flagged" in report
     assert (tmp_path / "plots" / "main_mass_volume_hemispheres_AB.png").exists()
 
@@ -260,7 +260,7 @@ def test_without_flagged_tumours_nothing_is_dropped_and_the_section_says_so(tmp_
 
     t = _vol_table().assign(flagged=False)
     get("tumour_volume").analyse(tmp_path, t, _settings(), RunOptions())
-    assert "no tumour is flagged" in (tmp_path / "stats_report.md").read_text()
+    assert "no tumour is flagged" in (tmp_path / "stats_report.md").read_text(encoding="utf-8")
 
 
 # ---------------------------------------------------------------- seam 5: run -> blinded review sheets + corrections
@@ -361,7 +361,7 @@ def test_corrections_re_pick_the_main_mass_or_exclude_and_rebuild_without_re_seg
     assert "air bubble over the tumour" in ex["exclusion_reason"].iloc[0] and "manual_1" in ex["exclusion_reason"].iloc[0]
     used = _read(prj / "corrections_used.csv").set_index("code")
     assert used.loc[code[sat_file], "source"].startswith("manual_1") and used.loc[code[other], "source"] == "auto"
-    assert "g2" in (prj / "stats_report.md").read_text()
+    assert "g2" in (prj / "stats_report.md").read_text(encoding="utf-8")
     assert pd.read_csv(prj / "flow.csv").iloc[-1]["excluded"] == 1
 
     corr.loc[corr.code == code[sat_file], "manual_2"] = "99"  # no such object: the run stops and says why
@@ -380,7 +380,7 @@ def test_the_threshold_sweep_follows_review_corrections(tmp_path, monkeypatch):
 
     tumours, prj = _run_experiment(tmp_path, monkeypatch)
     p = prj / "settings.toml"
-    p.write_text(p.read_text().replace("threshold_sweep = false", "threshold_sweep = true"))
+    p.write_text(p.read_text(encoding="utf-8").replace("threshold_sweep = false", "threshold_sweep = true"), encoding="utf-8")
     key = _read(prj / "review_key.csv").merge(pd.read_csv(prj / "tumours.csv")[["tumour_id", "file"]])
     code = dict(zip(key["file"], key["code"]))
     sat_file = f"{KO_SESSION}/030826 HERV -clodro n1 A.ome.tiff"

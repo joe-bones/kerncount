@@ -1,0 +1,6 @@
+{
+  "valid": ["kerncount-0.5.0-py3-none-any.whl", "lock-macos-arm64.txt", "latest.json", "a.b+c_d-e.txt", "X1"],
+  "invalid": ["", ".", "..", "../evil.whl", "..\\evil.whl", "sub/evil.whl", "C:evil", ".hidden", "-dash", "a..b",
+              "trailing.", "CON", "con.txt", "NUL.whl", "COM1.txt", "LPT9", "a b", "a\tb", "ä.whl",
+              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.txt"]
+}

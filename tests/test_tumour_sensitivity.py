@@ -214,7 +214,7 @@ def test_analyse_adds_sensitivity_sheet_long_rows_report_section_and_residual_pl
     assert w["note"].str.contains("concordant with primary").all() and p["note"].str.contains("seed 42").all()
     assert not st["family"].str.startswith("F6 (").any()  # untested contrasts get no sensitivity rows
     assert st.loc[st.family == "F1", "p"].notna().all()  # the primary rows are unchanged
-    report = (tmp_path / "stats_report.md").read_text()
+    report = (tmp_path / "stats_report.md").read_text(encoding="utf-8")
     assert "## Sensitivity" in report and "Freedman–Lane" in report and "seed 42" in report
     assert (tmp_path / "plots" / "main_mass_volume_residuals.png").exists()
     # identical reruns (seeded)

@@ -1,0 +1,382 @@
+{
+ "folder": "0.5.0",
+ "cases": [
+  {
+   "what": "as finalize writes it (StarDist not tested)",
+   "python": true,
+   "ready": true,
+   "doc": {
+    "schema": "kerncount.ready/1",
+    "version": "0.5.0",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": 1234,
+    "selftest": {
+     "classical_count": 12,
+     "stardist": null
+    },
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "StarDist tested and working",
+   "python": true,
+   "ready": true,
+   "doc": {
+    "schema": "kerncount.ready/1",
+    "version": "0.5.0",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": 1234,
+    "selftest": {
+     "classical_count": 12,
+     "stardist": true
+    },
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "stardist false is readable (finalize never writes it)",
+   "python": true,
+   "ready": true,
+   "doc": {
+    "schema": "kerncount.ready/1",
+    "version": "0.5.0",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": 1234,
+    "selftest": {
+     "classical_count": 12,
+     "stardist": false
+    },
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "unknown fields are ignored",
+   "python": true,
+   "ready": true,
+   "doc": {
+    "schema": "kerncount.ready/1",
+    "version": "0.5.0",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": 1234,
+    "selftest": {
+     "classical_count": 12,
+     "stardist": null
+    },
+    "created": "2026-12-02T00:00:00Z",
+    "future": {
+     "x": 1
+    }
+   }
+  },
+  {
+   "what": "venv interpreter missing",
+   "python": false,
+   "ready": false,
+   "doc": {
+    "schema": "kerncount.ready/1",
+    "version": "0.5.0",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": 1234,
+    "selftest": {
+     "classical_count": 12,
+     "stardist": null
+    },
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "wrong schema",
+   "python": true,
+   "ready": false,
+   "doc": {
+    "schema": "kerncount.ready/2",
+    "version": "0.5.0",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": 1234,
+    "selftest": {
+     "classical_count": 12,
+     "stardist": null
+    },
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "schema missing",
+   "python": true,
+   "ready": false,
+   "doc": {
+    "version": "0.5.0",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": 1234,
+    "selftest": {
+     "classical_count": 12,
+     "stardist": null
+    },
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "version of another folder",
+   "python": true,
+   "ready": false,
+   "doc": {
+    "schema": "kerncount.ready/1",
+    "version": "0.5.1",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": 1234,
+    "selftest": {
+     "classical_count": 12,
+     "stardist": null
+    },
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "version missing",
+   "python": true,
+   "ready": false,
+   "doc": {
+    "schema": "kerncount.ready/1",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": 1234,
+    "selftest": {
+     "classical_count": 12,
+     "stardist": null
+    },
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "selftest missing",
+   "python": true,
+   "ready": false,
+   "doc": {
+    "schema": "kerncount.ready/1",
+    "version": "0.5.0",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": 1234,
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "selftest not an object",
+   "python": true,
+   "ready": false,
+   "doc": {
+    "schema": "kerncount.ready/1",
+    "version": "0.5.0",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": 1234,
+    "selftest": true,
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "classical_count missing",
+   "python": true,
+   "ready": false,
+   "doc": {
+    "schema": "kerncount.ready/1",
+    "version": "0.5.0",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": 1234,
+    "selftest": {
+     "stardist": null
+    },
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "classical_count a string",
+   "python": true,
+   "ready": false,
+   "doc": {
+    "schema": "kerncount.ready/1",
+    "version": "0.5.0",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": 1234,
+    "selftest": {
+     "classical_count": "12",
+     "stardist": null
+    },
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "classical_count a bool",
+   "python": true,
+   "ready": false,
+   "doc": {
+    "schema": "kerncount.ready/1",
+    "version": "0.5.0",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": 1234,
+    "selftest": {
+     "classical_count": true,
+     "stardist": null
+    },
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "classical_count a float",
+   "python": true,
+   "ready": false,
+   "doc": {
+    "schema": "kerncount.ready/1",
+    "version": "0.5.0",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": 1234,
+    "selftest": {
+     "classical_count": 12.5,
+     "stardist": null
+    },
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "stardist a string",
+   "python": true,
+   "ready": false,
+   "doc": {
+    "schema": "kerncount.ready/1",
+    "version": "0.5.0",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": 1234,
+    "selftest": {
+     "classical_count": 12,
+     "stardist": "yes"
+    },
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "stardist a number",
+   "python": true,
+   "ready": false,
+   "doc": {
+    "schema": "kerncount.ready/1",
+    "version": "0.5.0",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": 1234,
+    "selftest": {
+     "classical_count": 12,
+     "stardist": 1
+    },
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "files_checked missing",
+   "python": true,
+   "ready": false,
+   "doc": {
+    "schema": "kerncount.ready/1",
+    "version": "0.5.0",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "selftest": {
+     "classical_count": 12,
+     "stardist": null
+    },
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "files_checked a string",
+   "python": true,
+   "ready": false,
+   "doc": {
+    "schema": "kerncount.ready/1",
+    "version": "0.5.0",
+    "python": "3.12.16",
+    "platform": "macos-arm64",
+    "lock_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "wheel_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "files_checked": "1234",
+    "selftest": {
+     "classical_count": 12,
+     "stardist": null
+    },
+    "created": "2026-12-02T00:00:00Z"
+   }
+  },
+  {
+   "what": "torn write",
+   "python": true,
+   "ready": false,
+   "raw": "{\"schema\": \"kerncount.ready/1\", \"vers"
+  },
+  {
+   "what": "empty file",
+   "python": true,
+   "ready": false,
+   "raw": ""
+  },
+  {
+   "what": "a JSON array",
+   "python": true,
+   "ready": false,
+   "raw": "[1, 2]"
+  },
+  {
+   "what": "JSON null",
+   "python": true,
+   "ready": false,
+   "raw": "null"
+  }
+ ]
+}

@@ -165,7 +165,7 @@ def test_analyse_writes_a_separate_planning_aid_for_confirmatory_readouts_only(t
     assert "F4" in set(summ["family"]) and summ.set_index("family").loc["F4", "note"].count("assumes WT variance")
     st = pd.read_csv(tmp_path / "stats_long.csv")
     assert not st["family"].astype(str).str.contains("plan", case=False).any()
-    report = (tmp_path / "stats_report.md").read_text()
+    report = (tmp_path / "stats_report.md").read_text(encoding="utf-8")
     sec = report[report.index("## Planning aid"):]
     assert "not part of the confirmatory results" in sec and "Bonferroni" in sec and "2.0" in sec
 

@@ -101,6 +101,11 @@ settings.toml was edited outside the web interface — and ends a pending unlock
 About lines of `stats_report.md` and `results.xlsx`. Display roles, QC, sweep, sensitivity and planner settings are
 not part of the plan and can change at any time.
 
+Version gate (spec §6.3): `lock_status` carries `version` (`gui_tumour.version_status`: results built by another
+kerncount version; `blocks` = may change results). The home page shows it as an attention item (error while it
+blocks the next run); the plan card's **Unlock** releases it with a reason, exactly like a plan change, and the run
+logs a `version` row (docs/tumour.md "Version gate").
+
 ## Endpoints
 
 All answers come from `127.0.0.1` only. Every request must be addressed to `127.0.0.1:<port>` or

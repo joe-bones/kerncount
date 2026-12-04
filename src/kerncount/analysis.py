@@ -15,6 +15,7 @@ Statistics (every control group in `reference` + `normalise_to` gets its own tes
 """
 from __future__ import annotations
 
+import inspect
 from pathlib import Path
 
 import matplotlib
@@ -25,6 +26,10 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+# scipy.stats.dunnett computes its p-values by randomised (quasi-Monte Carlo) integration: unseeded they differ by
+# ~1e-3 between two runs of the same data. Every call gets a fresh generator with this seed, so p-values are
+# reproducible and do not depend on how many tests ran before.
+DUNNETT_SEED = 20261203
 NEEDS_2N = "needs ≥ 2 n"
 N_COLOURS = ["#1f77b4", "#d62728", "#2ca02c", "#9467bd", "#ff7f0e", "#8c564b", "#e377c2", "#17becf", "#7f7f7f", "#bcbd22"]
 
@@ -222,6 +227,10 @@ def _two_way_plot(df: pd.DataFrame, factor_b: str, order: list[str], res, label:
     plt.close(fig)
 
 
+TWO_WAY_PAIRS_COLUMNS = ["test", "comparison", "group_1", "group_2", "matched_levels", "mean_diff", "ci_low", "ci_high",
+                         "q", "p_adj", "significance", "note"]
+
+
 def _write_two_way_placeholder(df: pd.DataFrame, order: list[str], metric: str, label: str, title: str,
                                out_dir: Path, colours: dict) -> None:
     """One n: the all-n two-way files with the same columns and layout, without any test (needs >= 2 n)."""
@@ -231,10 +240,12 @@ def _write_two_way_placeholder(df: pd.DataFrame, order: list[str], metric: str, 
     anova = pd.DataFrame([dict(model="not estimable", source=s, SS=np.nan, df=np.nan, MS=np.nan, F=np.nan, p=np.nan,
                                pct_of_total_variation=np.nan, significance="", note=NEEDS_2N)
                           for s in ("treatment", "n", "residual")])
+    # columns given explicitly: with only one condition there are no pairs, and the file must still have its header
+    # (an empty DataFrame writes an empty file, which pd.read_csv cannot read)
     pairs = pd.DataFrame([dict(test=f"Tukey all pairs (treatment, matched within n; {NEEDS_2N})", comparison=f"{x} vs {y}",
                                group_1=x, group_2=y, matched_levels=1, mean_diff=np.nan, ci_low=np.nan, ci_high=np.nan,
                                q=np.nan, p_adj=np.nan, significance="", note=NEEDS_2N)
-                          for i, x in enumerate(la) for y in la[i + 1:]])
+                          for i, x in enumerate(la) for y in la[i + 1:]], columns=TWO_WAY_PAIRS_COLUMNS)
     anova.to_csv(out_dir / f"{metric}_twoway_anova.csv", index=False)
     pairs.to_csv(out_dir / f"{metric}_twoway_pairs.csv", index=False)
     cm = df.groupby(["treatment", "n"])["value"].mean().unstack("n").reindex(index=la)
@@ -346,7 +357,7 @@ def per_n(df: pd.DataFrame, metric: str, label: str, n: str, out_dir: Path, sett
         st.append(dict(test="one-way ANOVA (fields as replicates, descriptive)", comparison="all", statistic=f, p=p, p_adj=p))
         for ref in refs:
             others = [t for t in valid if t != ref]
-            res = stats.dunnett(*[valid[t] for t in others], control=valid[ref])
+            res = _dunnett(*[valid[t] for t in others], control=valid[ref])
             for t, pv, sv in zip(others, res.pvalue, res.statistic):
                 st.append(dict(test=f"Dunnett vs {ref} (fields, descriptive)", comparison=f"{t} vs {ref}",
                                statistic=sv, p=pv, p_adj=pv))
@@ -375,6 +386,14 @@ def per_n(df: pd.DataFrame, metric: str, label: str, n: str, out_dir: Path, sett
             _write_two_way(sw, "well", order, metric, label, f"{n}: {label}, two-way ANOVA (treatment x well)",
                            out_dir, b_label="well", note=" Describes this experiment only.")
     return st.assign(n=n)
+
+
+def _dunnett(*samples, control):
+    """scipy.stats.dunnett with a fixed seed (DUNNETT_SEED) for its randomised p-value integration."""
+    rng = np.random.default_rng(DUNNETT_SEED)
+    if "rng" in inspect.signature(stats.dunnett).parameters:  # scipy >= 1.15
+        return stats.dunnett(*samples, control=control, rng=rng)
+    return stats.dunnett(*samples, control=control, random_state=rng)
 
 
 # ---------------------------------------------------------------- all n

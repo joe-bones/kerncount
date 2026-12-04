@@ -162,7 +162,7 @@ REAL_NAMES = [
 
 
 def _settings(tmp_path: Path) -> dict:
-    (tmp_path / "settings.toml").write_text('[experiment]\ntype = "tumour_volume"\n')
+    (tmp_path / "settings.toml").write_text('[experiment]\ntype = "tumour_volume"\n', encoding="utf-8")
     return settings_mod.load(tmp_path)
 
 

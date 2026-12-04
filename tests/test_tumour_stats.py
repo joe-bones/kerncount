@@ -303,7 +303,7 @@ def test_analyse_writes_stats_long_results_workbook_prism_csvs_plots_and_a_locke
     assert (tmp_path / "prism" / "main_mass_volume_pct_prism.csv").exists()
     for kind in ("absolute", "normalised", "forest", "interaction"):
         assert (tmp_path / "plots" / f"main_mass_volume_{kind}.png").exists(), kind
-    report = (tmp_path / "stats_report.md").read_text()
+    report = (tmp_path / "stats_report.md").read_text(encoding="utf-8")
     lock = st["note"].dropna().str.extract(r"lock (\w{12})")[0].dropna().unique()
     assert len(lock) == 1 and lock[0] in report
     assert "main_mass_volume (confirmatory)" in report and "F6" in report and "descriptive" in report
@@ -344,12 +344,12 @@ def test_report_states_mid_section_and_the_acquisition_metadata_or_not_recorded(
     t = _vol_table(np.random.default_rng(13))
     vol = [{"name": "main_mass_volume", "column": "main_mass_volume_mm3", "role": "confirmatory"}]
     results.analyse(tmp_path, t, _settings(readouts=vol, sensitivity_permutations=99))
-    md = (tmp_path / "stats_report.md").read_text()
+    md = (tmp_path / "stats_report.md").read_text(encoding="utf-8")
     assert "Section thickness: not recorded" in md and "z-range at the microscope: not recorded" in md
     assert "Mid-section: 20 µm" in md
     results.analyse(tmp_path / "b", t, _settings(readouts=vol, sensitivity_permutations=99, section_thickness_um=150,
                                                  z_range_rule="first to last layer with visible mCherry"))
-    md = (tmp_path / "b" / "stats_report.md").read_text()
+    md = (tmp_path / "b" / "stats_report.md").read_text(encoding="utf-8")
     assert "Section thickness: 150 µm" in md
     assert "z-range at the microscope: first to last layer with visible mCherry" in md
 
@@ -372,4 +372,4 @@ def test_a_declared_readout_missing_from_the_table_is_reported_not_fatal(tmp_pat
     s = _settings(readouts=[{"name": "main_mass_volume", "column": "main_mass_volume_mm3", "role": "confirmatory"},
                             {"name": "surface", "column": "main_mass_surface_mm2", "role": "confirmatory"}])
     get("tumour_volume").analyse(tmp_path, t, s, RunOptions())
-    assert "main_mass_surface_mm2" in (tmp_path / "stats_report.md").read_text()
+    assert "main_mass_surface_mm2" in (tmp_path / "stats_report.md").read_text(encoding="utf-8")

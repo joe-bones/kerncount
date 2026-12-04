@@ -14,10 +14,11 @@ import pandas as pd
 import pytest
 
 from kerncount import settings as settings_mod
+from kerncount.settings_form import toml_value
 
 
 def _settings(tmp_path: Path, extra: str = "") -> dict:
-    (tmp_path / "settings.toml").write_text('[experiment]\ntype = "tumour_volume"\n' + extra)
+    (tmp_path / "settings.toml").write_text('[experiment]\ntype = "tumour_volume"\n' + extra, encoding="utf-8")
     return settings_mod.load(tmp_path)
 
 
@@ -134,6 +135,31 @@ def test_a_symlinked_session_folder_is_scanned_and_an_unmounted_one_blocks_with_
     assert "not available" in p and str(ext) in p and "1 tumour" in p
     assert not any("not found in the raw folder" in p for p in v.problems)
     assert len(lay.scan(raw, s)) == 1  # scanning does not crash
+
+
+@pytest.mark.parametrize("target, shown", [
+    ("\\\\?\\D:\\Microscope\\5d WT", "D:\\Microscope\\5d WT"),  # what os.readlink returns on Windows
+    ("\\\\?\\UNC\\nas\\lab\\5d WT", "\\\\nas\\lab\\5d WT"),
+    ("/Volumes/Microscope/5d WT", "/Volumes/Microscope/5d WT"),
+])
+def test_an_unmounted_session_names_its_link_target_as_the_user_would_type_it(tmp_path, monkeypatch, target, shown):
+    """Windows: the message shows D:\\Microscope\\5d WT, not '\\\\\\\\?\\\\D:\\\\Microscope...' (extended-length prefix
+    plus repr-doubled backslashes)."""
+    from kerncount.tumour import layout as lay
+
+    ext = tmp_path / "drive" / "5d WT"
+    _touch(ext / "190626 OBS" / "x" / "190626 HERV -clodro n1 A.ome.tiff")
+    raw = tmp_path / "raw"
+    _touch(raw / "5d K07" / "030826 HERV -clodro n1 A.ome.tiff")
+    os.symlink(ext, raw / "5d WT")
+    s = _settings(tmp_path)
+    layout = lay.scan(raw, s)
+    ext.rename(tmp_path / "drive" / "gone")
+    real = os.readlink
+    monkeypatch.setattr(os, "readlink", lambda p: target if Path(p).name == "5d WT" else real(p))
+    assert lay.unavailable_sessions(raw) == {"5d WT": shown}
+    (p,) = [p for p in lay.validate(layout, raw, s).problems if "5d WT" in p]
+    assert f"it links to '{shown}', which" in p
 
 
 @pytest.mark.slow
@@ -280,9 +306,9 @@ def test_web_layout_view_and_results_stay_usable_when_the_drive_is_not_mounted(t
     os.symlink(ext, raw / "5d WT")
     prj = tmp_path / "prj"
     prj.mkdir()
-    s = _settings(prj, f'[project]\nraw_dir = "{raw}"\n')
+    s = _settings(prj, f"[project]\nraw_dir = {toml_value(str(raw))}\n")  # a Windows path has backslashes
     discover.write_layout(lay.scan(raw, s), prj / "layout.csv", ",")
-    (prj / "stats_long.csv").write_text("x\n1\n")
+    (prj / "stats_long.csv").write_text("x\n1\n", encoding="utf-8")
     ext.rename(tmp_path / "drive" / "gone")
     info = gui_tumour.layout_info(prj)
     assert any("not available" in p for p in info["problems"]) and len(info["rows"]) == 2

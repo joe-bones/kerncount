@@ -145,6 +145,9 @@ z_range_rule = ""         # experiment metadata: how the imaged z-range was chos
 sensitivity_permutations = 9999   # sensitivity: random permutations per contrast (exact enumeration when fewer splits)
 sensitivity_seed = 20261119       # seed of the permutations (recorded in the report; same seed = same p-values)
 planner_fold_change = 1.5         # power planner (planning aid): tumours per group needed to detect this fold-change
+planner_power = 0.8               # power planner: required power
+planner_alpha = 0.05              # power planner: significance level
+normalise_by = ""                 # factor whose reference level normalised values are relative to; "" = the factor plotted on x
 fiji_legacy = true        # Fiji legacy readout (fiji_* columns, exploratory) and the new-vs-Fiji concordance report
 fiji_fallback = true      # no Fiji statistics/mask for a tumour: re-run the macro on its original stack
 fiji_min_voxels = 200000  # 3D Objects Counter minimum object size of the macro (voxels)

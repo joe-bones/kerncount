@@ -287,7 +287,7 @@ def measure_field(rec, labels_path: Path, info: dict, settings: dict, chans: lis
     key = dict(hash=measure_hash(settings), labels=_sig(labels_path), sources=[_sig(p) for p in rec.sources],
                chans=chans)
     if csv_p.exists() and json_p.exists():
-        meta = json.loads(json_p.read_text())
+        meta = json.loads(json_p.read_text(encoding="utf-8"))
         if meta.get("key") == json.loads(json.dumps(key)):
             df = pd.read_csv(csv_p) if csv_p.stat().st_size > 1 else pd.DataFrame()
             return df, meta["info"]
@@ -323,7 +323,7 @@ def measure_field(rec, labels_path: Path, info: dict, settings: dict, chans: lis
             tables.append(df.assign(channel=names[c]))
     out = pd.concat(tables, ignore_index=True) if tables else pd.DataFrame()
     out.to_csv(csv_p, index=False)
-    json_p.write_text(json.dumps(dict(key=key, info=finfo), default=float))
+    json_p.write_text(json.dumps(dict(key=key, info=finfo), default=float), encoding="utf-8")
     return out, finfo
 
 
@@ -407,7 +407,7 @@ def field_layers_cached(rec, labels_path: Path, c: int, name: str, ff, max_value
     srcs = [rec.paths[c]] if rec.paths else [rec.path]
     key = dict(version=LAYERS_VERSION, sources=[_sig(Path(x)) for x in srcs], ff=_ff_key(ff), channel=int(c),
                sat=FIELD_SAT_MAX, k=STAIN_K, smooth=STAIN_SMOOTH)
-    data = json.loads(p.read_text()) if p.exists() else {}
+    data = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     hit = data.get(name)
     if hit and hit.get("key") == json.loads(json.dumps(key)):
         return hit["values"]
@@ -419,7 +419,7 @@ def field_layers_cached(rec, labels_path: Path, c: int, name: str, ff, max_value
     flat, dark = grids[gid]
     vals = field_layers(img, max_value, flat, dark)
     data[name] = dict(key=key, values=vals)
-    p.write_text(json.dumps(data, default=float))
+    p.write_text(json.dumps(data, default=float), encoding="utf-8")
     return vals
 
 
@@ -456,7 +456,7 @@ def flat_field(prj, n: str, c: int, name: str, recs: list, shape, log=print):
                sources=[_sig(Path(p)) for p in srcs])
     cache = prj.work / "flatfield" / f"{_slug(n)}__{_slug(name)}.json"
     if cache.exists():
-        d = json.loads(cache.read_text())
+        d = json.loads(cache.read_text(encoding="utf-8"))
         if d.get("key") == json.loads(json.dumps(key)):
             return ff_mod.FlatField.from_dict(d["flat"])
     if mode.lower() == "auto":
@@ -472,7 +472,7 @@ def flat_field(prj, n: str, c: int, name: str, recs: list, shape, log=print):
             raise SystemExit(f"[intensity] flatfield = {mode!r}: no reference images (TIFF) found in {folder}")
         ff = ff_mod.from_reference(refs, shape, darks)
     cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_text(json.dumps(dict(key=key, flat=ff.to_dict())))
+    cache.write_text(json.dumps(dict(key=key, flat=ff.to_dict())), encoding="utf-8")
     return ff
 
 

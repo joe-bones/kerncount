@@ -136,7 +136,7 @@ def test_wells_file_most_specific_rule_wins(tmp_path):
         + "n1,,1,2,9\n"            # n prefix matches n1_2026-01-01
         + ",B,1,3,1\n"             # treatment only
         + "n1,B,1,1,4\n"           # n + treatment beats both
-        + "n2,A,2,3,\n")           # blank position: numbered in image order within the well
+        + "n2,A,2,3,\n", encoding="utf-8")           # blank position: numbered in image order within the well
     s = _settings(well_layout="file")
     t = _table({("n1_2026-01-01", "A"): range(1, 14), ("n1_2026-01-01", "B"): [1], ("n2", "B"): [1], ("n2", "A"): [1, 2]})
     out = design.assign(t, s, tmp_path)
@@ -154,7 +154,7 @@ def test_wells_file_missing_or_bad(tmp_path):
     t = _table({("n1", "A"): range(1, 13)})
     with pytest.raises(ValueError, match="wells.csv"):
         design.assign(t, _settings(well_layout="file"), tmp_path)
-    (tmp_path / "wells.csv").write_text("image,position\n1,1\n")
+    (tmp_path / "wells.csv").write_text("image,position\n1,1\n", encoding="utf-8")
     with pytest.raises(ValueError, match="well"):
         design.assign(t, _settings(well_layout="file"), tmp_path)
 
@@ -162,7 +162,8 @@ def test_wells_file_missing_or_bad(tmp_path):
 def test_wells_auto_uses_file_if_present_else_two(tmp_path):
     t = _table({("n1", "A"): range(1, 13)})
     assert design.assign(t, _settings(wells="auto"), tmp_path)["well"].max() == 2
-    (tmp_path / "wells.csv").write_text("image,well,position\n" + "".join(f"{i},{(i - 1) // 4 + 1},{(i - 1) % 4 + 1}\n" for i in range(1, 13)))
+    (tmp_path / "wells.csv").write_text("image,well,position\n" + "".join(f"{i},{(i - 1) // 4 + 1},{(i - 1) % 4 + 1}\n"
+                                                                    for i in range(1, 13)), encoding="utf-8")
     out = design.assign(t, _settings(wells="auto"), tmp_path)
     assert out.groupby("well").size().tolist() == [4, 4, 4]
     assert _row(design.describe(out))["wells_expected"] == 3

@@ -1,0 +1,10 @@
+{
+ "_": "Cross-process locks (relative to <home>). POSIX: flock(LOCK_EX) on the whole file. Windows: an exclusive lock on byte range [offset, offset+length) - msvcrt.locking(fd, LK_LOCK/LK_NBLCK, 1) after seek(0) in Python, LockFileEx in Go. The lock file is never deleted.",
+ "state": "state.lock",
+ "install": "install.lock",
+ "prepare": "downloads/{version}/.lock",
+ "windows_range": {
+  "offset": 0,
+  "length": 1
+ }
+}

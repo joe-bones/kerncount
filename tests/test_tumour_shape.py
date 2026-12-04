@@ -340,11 +340,11 @@ def test_cached_measurements_from_before_the_readouts_or_with_other_scales_are_r
     meta = next((tmp_path / measure.WORK).glob("*.json"))
     import json
 
-    j = json.loads(meta.read_text())
+    j = json.loads(meta.read_text(encoding="utf-8"))
     j["readouts"] = {k: v for k, v in j["readouts"].items() if k not in ("cross_sectional_area_um2", "perimeter_um")}
     j["key"] = measure._legacy_key(tmp_path / "raw" / "t.ome.tiff", measure.tumour_settings(s))
     del j["labels_key"]
-    meta.write_text(json.dumps(j))  # ... lacked the new columns
+    meta.write_text(json.dumps(j), encoding="utf-8")  # ... lacked the new columns
     monkeypatch.undo()
     new = measure.measure(tmp_path, layout, s)
     assert "cross_sectional_area_um2" in new.columns and new["cross_sectional_area_um2"].iloc[0] > 0
@@ -378,9 +378,9 @@ def test_a_change_of_the_mid_section_rule_or_scales_re_measures_from_the_cached_
     old_key = hashlib.sha1(json.dumps({"seg": {k: ts[k] for k in old_keys}, "file": [src.name, st.st_size,
                                        st.st_mtime_ns], "version": 2}, sort_keys=True, default=str).encode()
                            ).hexdigest()[:16]
-    j = json.loads(meta.read_text())
+    j = json.loads(meta.read_text(encoding="utf-8"))
     meta.write_text(json.dumps({"tumour_id": "a", "file": "t.ome.tiff", "key": old_key,
-                                "readouts": {k: v for k, v in j["readouts"].items() if k != "mid_section_um"}}))
+                                "readouts": {k: v for k, v in j["readouts"].items() if k != "mid_section_um"}}), encoding="utf-8")
 
     def no_segmentation(*a, **k):
         raise AssertionError("re-segmented although the labels are cached")
@@ -413,7 +413,7 @@ def test_analyse_draws_the_shape_panel_and_analyses_area_and_perimeter_as_confir
     s = _settings()
     get("tumour_volume").analyse(tmp_path, t, s, RunOptions())
     assert (tmp_path / "plots" / "shape_panel.png").exists()
-    report = (tmp_path / "stats_report.md").read_text()
+    report = (tmp_path / "stats_report.md").read_text(encoding="utf-8")
     assert "cross_sectional_area (confirmatory)" in report and "perimeter (confirmatory)" in report
     assert "elongation (exploratory)" in report
 

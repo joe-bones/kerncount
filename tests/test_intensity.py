@@ -308,7 +308,7 @@ def test_locked_manual_cutoff_precedence(tmp_path):
     s3 = settings._merge(settings.DEFAULTS, {"experiment": {"negative_control": "secondary only"},
                                              "positivity": {"manual_cutoff": 70}})
     assert positivity.decide(both, s3, "Ki67", "n1", locks)["mean"]["rule"] == "negative_control"  # control wins
-    data = json.loads((tmp_path / "cutoffs.json").read_text())
+    data = json.loads((tmp_path / "cutoffs.json").read_text(encoding="utf-8"))
     assert data["locks"][0]["locked_at"] and data["locks"][0]["fields"] == 2  # a count: ids would unblind
 
 
@@ -373,12 +373,12 @@ def test_platemap_reserves_negative_control_wells(tmp_path):
         platemap.generate(conds, 24, 2, negative_control="x", negative_control_wells=3)
     settings.write_template(tmp_path, tmp_path)
     s_path = tmp_path / "settings.toml"
-    s_path.write_text(settings_form.update_text(s_path.read_text(), settings_form.coerce(
-        {"experiment": {"negative_control": "secondary only"}})))
+    s_path.write_text(settings_form.update_text(s_path.read_text(encoding="utf-8"), settings_form.coerce(
+        {"experiment": {"negative_control": "secondary only"}})), encoding="utf-8")
     out = platemap.plan_project(tmp_path, plates=1, conditions=conds, seed=4, reference_wells=2)
     m = pd.read_csv(out / "plate_1.csv")
     assert (m["condition"] == "secondary only").sum() == 2
-    assert "negative control 'secondary only'" in (out / "README.txt").read_text()
+    assert "negative control 'secondary only'" in (out / "README.txt").read_text(encoding="utf-8")
 
 
 def test_settings_sections_and_form():
@@ -476,10 +476,10 @@ def ki_project(tmp_path_factory):
     prj.mkdir()
     settings.write_template(prj, raw)
     sp = prj / "settings.toml"
-    sp.write_text(settings_form.update_text(sp.read_text(), settings_form.coerce({
+    sp.write_text(settings_form.update_text(sp.read_text(encoding="utf-8"), settings_form.coerce({
         "channels": {"files": "interleaved", "file_order": "Ki67, DAPI", "segment": "DAPI"},
         "segmentation": {"backend": "classical"}, "experiment": {"cell_line": "LN229"},
-        "intensity": {"regions": ["nucleus", "cell", "fiji_cell"]}})))
+        "intensity": {"regions": ["nucleus", "cell", "fiji_cell"]}})), encoding="utf-8")
     s = settings.load(prj)
     discover.write_layout(discover.scan(raw, files="interleaved", n_channels=2), prj / "layout.csv")
     pipeline.run(prj, no_review=True)
@@ -497,7 +497,7 @@ def test_end_to_end_interleaved_project(ki_project):
     assert abs(by["Control"] - 0.8) < 0.15 and abs(by["LyoVec"] - 0.2) < 0.15
     cut = pd.read_csv(prj / "intensity" / "cutoffs.csv")
     assert set(cut["rule"]) == {"lod"} and set(cut["measure"]) == {"mean", "p90"}
-    man = json.loads((prj / "intensity" / "manifest.json").read_text())
+    man = json.loads((prj / "intensity" / "manifest.json").read_text(encoding="utf-8"))
     paths = {f["path"] for f in man["files"]}
     assert all((prj / "intensity" / p).exists() for p in paths)
     for kind in ("cutoffs", "sweep", "distribution", "density", "alignment", "flatfield_table", "summary"):
@@ -525,9 +525,14 @@ def test_end_to_end_interleaved_project(ki_project):
     assert qc["source_file_Ki67"].str.endswith(".tif").all()
     g1 = prj / "generations" / "g1"
     assert (g1 / "all_n" / "layers_Ki67_concordance.csv").exists()
-    man = json.loads((g1 / "manifest.json").read_text())
+    man = json.loads((g1 / "manifest.json").read_text(encoding="utf-8"))
     assert any(f["kind"] == "layers" for f in man["files"]) and "Ki67" in man["layers"]
-    assert json.loads((g1 / "generation.json").read_text())["inputs"]["intensity_fingerprint"]
+    # spec D6: provenance in every generation (intensity experiment), listed in the manifest
+    prov = json.loads((g1 / "provenance.json").read_text(encoding="utf-8"))
+    assert any(f["path"] == "provenance.json" for f in man["files"])
+    assert prov["settings"]["channels.files"] == {"value": "interleaved", "source": "project", "default": "single"}
+    assert prov["settings"]["experiment.cell_line"]["value"] == "LN229" and "numpy" in prov["libraries"]
+    assert json.loads((g1 / "generation.json").read_text(encoding="utf-8"))["inputs"]["intensity_fingerprint"]
 
 
 def test_tuning_api_blinded_and_fast(ki_project):

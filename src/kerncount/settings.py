@@ -285,7 +285,12 @@ def _merge(base: dict, over: dict) -> dict:
 
 def load(project_dir: Path) -> dict:
     path = Path(project_dir) / "settings.toml"
-    user = tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    try:
+        user = tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    except tomllib.TOMLDecodeError as e:
+        # ValueError: shown to the user as is (CLI and GUI). Hand edits most often break on a Windows path.
+        raise ValueError(f"{path} is not valid TOML ({e}). If a folder path is on that line, write it with forward "
+                         f"slashes (C:/Users/...) or in single quotes ('C:\\Users\\...').") from None
     return _merge(DEFAULTS, user)
 
 
@@ -325,7 +330,9 @@ def write_template(project_dir: Path, raw_dir: Path, template: str | None = None
         raw = os.path.relpath(raw_abs, prj_abs)
     except ValueError:  # different drives on Windows
         raw = str(raw_abs)
-    raw = raw.replace("\\", "/")
+    if os.sep == "\\":
+        raw = raw.replace("\\", "/")  # Windows: C:/data/exp reads back as the same folder and needs no escaping
+    raw = json.dumps(raw, ensure_ascii=False)[1:-1]  # TOML basic-string escapes (a '"' or '\\' in a folder name)
     bk = backup(project_dir, "settings.toml")
     from .fileio import atomic_write
 

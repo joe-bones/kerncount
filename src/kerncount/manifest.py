@@ -1,6 +1,6 @@
 """Output contracts of one generation folder for the browser UI: manifest.json and stats_long.csv.
 
-manifest.json registers every plot (.png; the matching .pdf is given as `pdf`) and every table (.csv, .xlsx) in the
+manifest.json registers every plot (.png; the matching .pdf is given as `pdf`), every table (.csv, .xlsx) and provenance.json in the
 generation folder with path, level, n, treatment, metric, kind, title and a one-sentence description. Files are
 described from their names (one rule per file type), so anything any module writes is listed. The schema is in
 docs/statistics.md.
@@ -108,6 +108,9 @@ _ROOT = {
                        "Every statistical result of this generation in one table, one row per test or comparison."),
     "acceptance.csv": ("acceptance", "Acceptance criteria per experiment",
                        "Whether each experiment passes the quality criteria set in the acceptance settings."),
+    "provenance.json": ("data", "Provenance (versions and settings)",
+                        "How this generation was made: kerncount version, every library version and the effective "
+                        "settings, each a default of this version or the project's own value."),
     "duplicates.csv": ("acceptance", "Duplicate raw images",
                        "Raw image files that are byte-identical to another image (e.g. a copied folder); empty if none."),
 }
@@ -219,7 +222,8 @@ def build_manifest(out: Path, gen: dict, metrics: dict, n_by_slug: dict, tr_by_s
     duplicates, ...; see docs/statistics.md)."""
     files = []
     for f in sorted(out.rglob("*")):
-        if not f.is_file() or f.suffix.lower() not in (".png", ".csv", ".xlsx"):
+        if not f.is_file() or (f.suffix.lower() not in (".png", ".csv", ".xlsx") and f.relative_to(out).as_posix()
+                               != "provenance.json"):
             continue
         rel = f.relative_to(out).as_posix()
         e = describe(rel, metrics, n_by_slug, tr_by_slug, line_by_slug, line_of_n)

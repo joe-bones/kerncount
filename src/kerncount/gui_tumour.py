@@ -124,13 +124,28 @@ def write_settings(prj: Path, text: str) -> tuple[str, str] | None:
     return hashes
 
 
+def version_status(prj: Path) -> dict | None:
+    """Spec §6.3 / D5: the results were built by another kerncount version than this one (None = same version or no
+    results). `blocks` = may change results: the next run stops until the plan is unlocked with a reason (Unlock on
+    the analysis-plan card, the same logged unlock as a plan change)."""
+    from . import version_gate
+
+    if not lock_log.results_lock(prj):
+        return None
+    v = version_gate.check(prj, details=False)
+    if v is None:
+        return None
+    return dict(results=v.results, running=v.running, impact=v.impact.value, blocks=v.blocks, summary=v.summary(),
+                lines=v.lines(), releases=[e.version for e in v.impact.releases], reason=v.impact.reason)
+
+
 def lock_status(prj: Path, s: dict | None = None) -> dict:
     s = settings_mod.load(prj) if s is None else s
     try:
         h, err = plan_hash(s), ""
     except (ValueError, KeyError, TypeError) as e:
         h, err = "", str(e)
-    return dict(lock_log.status(prj, h), error=err)
+    return dict(lock_log.status(prj, h), error=err, version=version_status(prj))
 
 
 def plan_info(prj: Path) -> dict:
@@ -204,10 +219,19 @@ def save_plan(prj: Path, body: dict) -> dict:
 
 
 def unlock(prj: Path, reason: str) -> dict:
+    """The analysis-plan unlock (with a reason, logged). It also releases a run blocked by the version gate (results
+    built by another kerncount version that may change results, spec §6.3): the next run then proceeds and logs the
+    `version` row with this unlock."""
     with file_lock(prj / lock_log.LOG):
-        lock_log.unlock(prj, reason, lock_status(prj)["settings_lock"])
-    return dict(ok=True, message="analysis plan unlocked (logged in lock_log.csv; the next run prints it in the report)",
-                lock=lock_status(prj))
+        before = lock_status(prj)
+        lock_log.unlock(prj, reason, before["settings_lock"])
+    v = before.get("version")
+    msg = "analysis plan unlocked (logged in lock_log.csv; the next run prints it in the report)"
+    if v and v["blocks"]:
+        msg = (f"analysis plan unlocked: the next run uses kerncount {v['running']} although the results were built "
+               f"with {v['results'] or 'an unknown version'} (logged in lock_log.csv; the run prints it in the "
+               "report)")
+    return dict(ok=True, message=msg, lock=lock_status(prj))
 
 
 def relock(prj: Path) -> dict:
@@ -273,7 +297,7 @@ def layout_info(prj: Path) -> dict:
                for k, n in ok.groupby([f.name for f in facs], sort=True).size().items()] if len(ok) else [])
     problems = list(v.problems)
     if raw is None:
-        problems.insert(0, f"the raw folder {s['project']['raw_dir']!r} (settings.toml [project] raw_dir) was not "
+        problems.insert(0, f"the raw folder '{s['project']['raw_dir']}' (settings.toml [project] raw_dir) was not "
                            "found: files cannot be checked")
     return dict(columns=cols, rows=rows, factors=[dict(name=f.name, levels=list(f.levels), source=f.source)
                                                   for f in facs],
@@ -498,6 +522,21 @@ def overview(prj: Path) -> dict:
                           text=f"Unlocked {u['at']}: {u['reason']}. Changes to factors, readout roles or families are "
                                "possible and logged; the next run locks the plan again and prints the history in "
                                "the report.", evidence=[ev("Analysis plan", type="go", section="settings")]))
+    ver = lock.get("version")
+    if ver and ver["blocks"] and lock["locked"]:
+        items.append(dict(level="error", key="version",
+                          title="The results were built with another kerncount version that may change results",
+                          text=" ".join(ver["lines"]) + f" The next run is blocked until you reinstall kerncount "
+                               f"{ver['results'] or 'the version that built the results'} or unlock the analysis "
+                               "plan with a reason (logged in lock_log.csv and printed in the report).",
+                          evidence=[ev("Analysis plan", type="go", section="settings")]))
+    elif ver:
+        items.append(dict(level="info" if not ver["blocks"] else "warn", key="version",
+                          title=f"kerncount version changed since the results ({ver['results'] or 'unknown'} -> "
+                                f"{ver['running']})",
+                          text=" ".join(ver["lines"]) + " The next run records the change in lock_log.csv and the "
+                                                        "report.",
+                          evidence=[ev("Run", type="go", section="home", params={"anchor": "run"})]))
     if lock["changed"]:
         items.append(dict(level="warn", key="planchanged", title="The analysis plan changed after the results",
                           text=f"The results were built with plan lock {lock['results_lock']}; settings.toml now has "

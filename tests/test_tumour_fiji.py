@@ -143,7 +143,7 @@ def test_legacy_source_order_statistics_then_mask_then_re_implementation(tmp_pat
     t = SynthTumour(semi_axes_um=(12, 20, 20), voxel_um=(2.0, 1.0, 1.0), shape=(24, 96, 96), plateau=150, seed=3)
     orig = write_ome(tmp_path / "t.ome.tiff", t.stack(), t.voxel_um)
     stats = tmp_path / "Statistics for tf.csv"
-    stats.write_text(f"{HEADER};;\n{ROW_SMALL};;\n1,5;;2\n")
+    stats.write_text(f"{HEADER};;\n{ROW_SMALL};;\n1,5;;2\n", encoding="utf-8")
     r = legacy.tumour_readouts(orig, stats, None, min_voxels=1000)
     assert r["fiji_source"] == "Fiji statistics" and r["fiji_main_volume_um3"] == 3847005.25
     assert "not a row of numbers" in r["fiji_note"]
@@ -261,13 +261,13 @@ def test_concordance_outputs_follow_the_declared_confirmatory_readouts(tmp_path)
                             {"name": "main_mass_volume", "column": "main_mass_volume_mm3", "role": "exploratory"}],
                   threshold_sweep=False)
     report = tmp_path / "stats_report.md"
-    report.write_text("# r\n")
+    report.write_text("# r\n", encoding="utf-8")
     written = concordance.analyse(tmp_path, t, s, factors(s), families(s), report)
     assert (tmp_path / "plots" / "area_vs_fiji.png").exists()
     assert not (tmp_path / "plots" / "main_mass_volume_vs_fiji.png").exists()
     cmp = pd.read_csv(tmp_path / "concordance.csv")
     assert set(cmp["readout"]) == {"area"} and set(cmp["fiji_column"]) == {"fiji_area"}
-    md = report.read_text()
+    md = report.read_text(encoding="utf-8")
     assert "Method concordance" in md and "Threshold sweep" in md and "threshold_sweep = false" in md
     assert "mostly reflects the acquired stack depth" in md  # review fix (ADR 0002 amendment)
     assert str(tmp_path / "concordance.csv") in written
@@ -294,8 +294,8 @@ def test_run_adds_fiji_columns_and_the_threshold_sweep(tmp_path, monkeypatch):
     prj = tmp_path / "analysis" / "tumour_exp"
     cli.main(["init", "tumour_exp", "--type", "tumour_volume"])
     p = prj / "settings.toml"
-    p.write_text(p.read_text().replace("threshold_sweep = false", "threshold_sweep = true")
-                 .replace("fiji_min_voxels = 200000", "fiji_min_voxels = 1000"))
+    p.write_text(p.read_text(encoding="utf-8").replace("threshold_sweep = false", "threshold_sweep = true")
+                 .replace("fiji_min_voxels = 200000", "fiji_min_voxels = 1000"), encoding="utf-8")
     assert settings_mod.load(prj)["tumour"]["threshold_sweep"] is True
     cli.main(["run", "tumour_exp"])
     table = pd.read_csv(prj / "tumours.csv")

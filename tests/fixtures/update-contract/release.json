@@ -1,0 +1,1671 @@
+{
+ "cases": [
+  {
+   "what": "as CI writes it",
+   "ok": true,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 123456
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "size": 2048
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 2049
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "size": 0
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "without size (manifests written before size existed): tolerated, downloads use the global cap",
+   "ok": true,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "size null = no size",
+   "ok": true,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": null
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "size": 2048
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 2049
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "size": 0
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "size 0 (an empty file)",
+   "ok": true,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 0
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "size": 2048
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 2049
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "size": 0
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "size 2^53-1 (largest accepted)",
+   "ok": true,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 9007199254740991
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "size": 2048
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 2049
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "size": 0
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "size negative",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": -1
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "size": 2048
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 2049
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "size": 0
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "size as a string",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": "123456"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "size": 2048
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 2049
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "size": 0
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "size as a float",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 1.5
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "size": 2048
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 2049
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "size": 0
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "size as a boolean",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": true
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "size": 2048
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 2049
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "size": 0
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "size beyond 2^53-1",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 9007199254740992
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "size": 2048
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 2049
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "size": 0
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "size beyond int64",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": 18446744073709551616
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "size": 2048
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "size": 2049
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+      "size": 0
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "size of an unknown asset kind is not checked",
+   "ok": true,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     },
+     "sbom": {
+      "name": "x.json",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "size": "whatever"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ],
+    "future": 1
+   }
+  },
+  {
+   "what": "unknown fields and asset kinds are ignored",
+   "ok": true,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     },
+     "sbom": {
+      "name": "x.json",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ],
+    "future": 1
+   }
+  },
+  {
+   "what": "tag of another version's rc",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.10-rc1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "tag with a path",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1-rc1/../x",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "rc without a number",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1-rc",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "tag of another release candidate format",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1-beta1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "release candidate tag (assets under download/v0.5.1-rc2/)",
+   "ok": true,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1-rc2",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "python 3.12 (no patch)",
+   "ok": true,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "wrong schema",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/2",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "version not X.Y.Z",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5",
+    "tag": "v0.5",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "version with a path",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "../0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "tag does not match version",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.2",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "tag missing",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "python missing",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "python with a path",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "../3.12",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "python not 3.x",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "2.7.18",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "python with a space",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16 ",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "files missing",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "no wheel",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "wheel name with a path",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "../kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "wheel name with a backslash",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "..\\kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "wheel of another version",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.0-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "wheel not a .whl",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1.tar.gz",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "sha256 not hex",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "sha256 too short",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.txt",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "lock not a .txt",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-arm64.exe",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "lock name reserved on Windows",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "CON.txt",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "two assets with one name",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  },
+  {
+   "what": "an asset called latest.json",
+   "ok": false,
+   "doc": {
+    "schema": "kerncount.release/1",
+    "version": "0.5.1",
+    "tag": "v0.5.1",
+    "published": "2026-12-10",
+    "results_impact": "none",
+    "results_impact_detail": [],
+    "notes_md": "notes",
+    "min_launcher": 2,
+    "python": "3.12.16",
+    "files": {
+     "wheel": {
+      "name": "kerncount-0.5.1-py3-none-any.whl",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-windows-x86_64": {
+      "name": "lock-windows-x86_64.txt",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+     },
+     "lock-macos-arm64": {
+      "name": "latest.json",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+     },
+     "lock-macos-x86_64": {
+      "name": "lock-macos-x86_64.txt",
+      "sha256": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+     }
+    },
+    "history": [
+     {
+      "version": "0.5.1",
+      "published": "2026-12-10",
+      "results_impact": "none",
+      "results_impact_detail": []
+     }
+    ]
+   }
+  }
+ ]
+}

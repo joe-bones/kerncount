@@ -276,7 +276,7 @@ def test_manifest_and_stats_long_contract(tmp_path):
     rng = np.random.default_rng(0)
     out, _ = _build(tmp_path, _gen_table(rng, drop={("n2", "LyoVec")}), positive_control="CL075",
                     classes={"mirna": ["miR-*"]})
-    man = json.loads((out / "manifest.json").read_text())
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     listed = {f["path"] for f in man["files"]}
     on_disk = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.suffix in (".png", ".csv")}
     assert on_disk <= listed  # every plot and table is registered
@@ -310,16 +310,23 @@ def test_manifest_and_stats_long_contract(tmp_path):
         assert sheet in xl
     assert (out / "all_n" / "count_forest_vs_LyoVec.png").exists()
     assert (out / "all_n" / "count_prism_pct_of_Control.csv").exists()  # existing outputs kept
+    # spec D6: provenance in every generation (cell count), listed in the manifest, shown in About and README
+    prov = json.loads((out / "provenance.json").read_text(encoding="utf-8"))
+    assert "provenance.json" in listed and prov["settings"]["analysis.reference"]["source"] == "project"
+    assert prov["settings"]["project.date_order"]["source"] == "default"
+    about = pd.read_excel(out / "results.xlsx", "About", header=None)[0].astype(str).tolist()
+    assert any(prov["software"]["kerncount"] in x for x in about) and any("analysis.reference" in x for x in about)
+    assert prov["software"]["kerncount"] in (out / "README.txt").read_text(encoding="utf-8")
 
 
 @pytest.mark.slow
 def test_generation_survives_one_n_and_rm_anova_primary(tmp_path):
     rng = np.random.default_rng(1)
     out, _ = _build(tmp_path, _gen_table(rng, ns=("n1",)))
-    man = json.loads((out / "manifest.json").read_text())
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert man["model_status"]["count"]["status"] == "not_estimable"
     out, _ = _build(tmp_path, _gen_table(rng), primary_test="rm_anova")
-    man = json.loads((out / "manifest.json").read_text())
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert man["primary"]["test"] == "rm_anova" and man["model_status"]["count"]["stars_from"] == "rm_anova"
 
 
@@ -336,8 +343,15 @@ def test_generation_enforced_acceptance_excludes_n(tmp_path):
     s = st_mod._merge(st_mod.DEFAULTS, {"analysis": dict(reference="Control"), "acceptance": dict(enforce=True)})
     img = tab[["n", "treatment", "image"]].assign(qc_level="high")
     out = generations.build(tmp_path, dict(name="g1", table=tab, source="auto", changes=0, fingerprint="x"), img, {}, s)
-    man = json.loads((out / "manifest.json").read_text())
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert man["acceptance"]["excluded"] == ["n3"]
+    # spec D6: provenance in every generation (cell count), listed in the manifest, shown in About and README
+    prov = json.loads((out / "provenance.json").read_text(encoding="utf-8"))
+    assert any(f["path"] == "provenance.json" for f in man["files"])
+    assert prov["settings"]["acceptance.enforce"] == {"value": True, "source": "project", "default": False}
+    about = pd.read_excel(out / "results.xlsx", "About", header=None)[0].astype(str).tolist()
+    assert any(prov["software"]["kerncount"] in x for x in about) and any("acceptance.enforce" in x for x in about)
+    assert "acceptance.enforce = true" in (out / "README.txt").read_text(encoding="utf-8")
     assert "n3" not in set(pd.read_csv(out / "all_n" / "count_per_n_ratios.csv")["n"])
 
 

@@ -53,14 +53,15 @@ def measurements(project_dir: Path, table: pd.DataFrame, settings: dict, thresho
         tid, src = row["tumour_id"], raw / row["file"]
         key = f"{_key(src, ts)}:shared={threshold:.4f}"
         path = work / f"{slug(tid)}.shared.json"
-        cached = json.loads(path.read_text()) if path.exists() else None
+        cached = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
         if cached and cached.get("key") == key:
             res = cached["readouts"]
         else:
             t0 = time.time()
             own = float(row["threshold"])
             res = sweep_file(src, ts, [threshold / own])[threshold / own]
-            path.write_text(json.dumps({"tumour_id": tid, "key": key, "readouts": res}, indent=1, default=float))
+            path.write_text(json.dumps({"tumour_id": tid, "key": key, "readouts": res}, indent=1, default=float),
+                            encoding="utf-8")
             print(f"  shared threshold [{i}/{len(table)}] {tid}: own {own:.1f} -> {threshold:.1f} "
                   f"({time.time() - t0:.0f} s)", flush=True)
         rows.append({"tumour_id": tid, **res})

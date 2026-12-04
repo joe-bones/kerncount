@@ -57,6 +57,10 @@ def _tumour_project(ws: Path, exp="T", results=False, extra=()) -> Path:
     if results:
         h, _ = plan_lock(s)
         _stats_long(prj, h)
+        # built by this kerncount version (spec §6.3: otherwise the version gate would stop the run)
+        from kerncount import version_gate
+
+        _write(prj / "provenance.json", json.dumps({"software": {"kerncount": version_gate.running_version()}}))
         _write(prj / "tumours.csv", "tumour_id,genotype,flagged\nTLR7 KO / cntrl / -clodro / n1A,TLR7 KO,no\n")
         for name in ("cross_sectional_area_absolute", "cross_sectional_area_normalised", "cross_sectional_area_forest",
                      "perimeter_absolute", "shape_panel"):
@@ -151,7 +155,7 @@ def test_cli_run_refuses_a_changed_plan_without_unlock_and_logs_an_unlock_given_
     with pytest.raises(Reached):  # unchanged plan: runs
         cli.main(["run", "T"])
     p = prj / "settings.toml"
-    p.write_text(p.read_text().replace("mid_section_um = 20.0", "mid_section_um = 30.0"))
+    p.write_text(p.read_text(encoding="utf-8").replace("mid_section_um = 20.0", "mid_section_um = 30.0"), encoding="utf-8")
     with pytest.raises(SystemExit, match=r"analysis plan is locked.*--unlock"):
         cli.main(["run", "T"])
     assert not (prj / lock_log.LOG).exists()
@@ -202,6 +206,10 @@ def test_a_rebuild_with_a_changed_plan_shows_the_lock_change_in_the_report(tmp_p
     assert "volume is exploratory after all" in report
     about = pd.read_excel(tmp_path / "results.xlsx", "About", header=None)[0].astype(str).tolist()
     assert any("lock history" in x for x in about)
+    # spec D6: provenance for tumour runs (the project folder holds the tumour outputs), versions in report + About
+    prov = json.loads((tmp_path / "provenance.json").read_text(encoding="utf-8"))
+    assert prov["settings"]["tumour.sensitivity_permutations"]["value"] == 99
+    assert any(prov["software"]["kerncount"] in x for x in about) and prov["software"]["kerncount"] in report
     assert lock_log.status(tmp_path, h2)["locked"]
 
 
@@ -374,8 +382,8 @@ def test_page_scripts_load_the_tumour_views_and_the_blind_ones_call_only_blind_e
     import re
 
     web = Path(gui.__file__).with_name("web")
-    assert '<script src="/static/tumour.js"></script>' in (web / "index.html").read_text()
-    js = (web / "tumour.js").read_text()
+    assert '<script src="/static/tumour.js"></script>' in (web / "index.html").read_text(encoding="utf-8")
+    js = (web / "tumour.js").read_text(encoding="utf-8")
     blind = js.split("// ---------------------------------------------------------------- blinded review")[1].split(
         "// ---------------------------------------------------------------- results and statistics")[0]
     assert set(re.findall(r'"(/api/[^"?]+)', blind)) == {"/api/tumour/review", "/api/tumour/corrections"}

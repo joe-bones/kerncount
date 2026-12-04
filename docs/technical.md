@@ -78,6 +78,8 @@ project/
 ```
 g1/
   README.txt, generation.json, counts_used.csv
+  provenance.json              kerncount version, every library version, the effective settings (each key
+                               `default` or `project`, with the code default); also written by tumour runs
   results.xlsx                 human-readable workbook (all tables below)
   <n>/<treatment>/fields.csv   per-field values + count_fields.png
   <n>/count_summary.csv        per treatment: fields, mean, SD, SEM, % of LyoVec / Control

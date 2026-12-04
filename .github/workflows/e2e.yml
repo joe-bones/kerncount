@@ -1,0 +1,69 @@
+name: End-to-end update test
+# tests/test_e2e_update.py (issue 09, spec section 9 "End to end"): the real launcher binary installs a fake release
+# 0.0.1 from a local http.server, the real GUI prepares 0.0.2, "Restart now" switches to it; plus the failure
+# variants (corrupted wheel, finalize failure, crash at start -> rollback, both broken -> repair, may change results,
+# skipped-release impact, offline, restart refused, garbage state.json).
+# Network is used only to fill the test's cache (pinned uv, the managed Python archive, ~70 MB of wheels from PyPI);
+# the installs themselves are offline. The job needs only the test's own imports (stdlib + kerncount.update), so the
+# project's dependencies (TensorFlow ...) are not installed here.
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [updater, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # = uvVersion in launcher/uv.go (launcher test TestCIUsesThePinnedUV)
+  UV_VERSION: "0.13.12"
+
+jobs:
+  e2e:
+    name: e2e (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows x86_64, Apple silicon, Intel Mac (macos-15-intel: the last Intel image, as in release.yml)
+        os: [windows-latest, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONPATH: src  # the test imports kerncount.update (stdlib only) from the checkout
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          version: ${{ env.UV_VERSION }}
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: launcher/go.mod
+          cache: false
+      - name: End-to-end update test
+        env:
+          KERNCOUNT_E2E_CACHE: ${{ runner.temp }}/kerncount-e2e
+        # short --basetemp: Windows paths of the installed packages stay well below 260 characters
+        run: >-
+          uv run --no-project --python 3.12 --with pytest
+          python -m pytest -m slow tests/test_e2e_update.py -v -p no:cacheprovider
+          --basetemp "$RUNNER_TEMP/p"
+      - name: Keep the launcher output and update.log of a failed run
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: e2e-logs-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/p/*/launcher-output.txt
+            ${{ runner.temp }}/p/*/h/update.log
+            ${{ runner.temp }}/p/*/h/state.json
+          if-no-files-found: ignore

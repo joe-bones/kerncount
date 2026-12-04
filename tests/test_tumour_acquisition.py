@@ -147,13 +147,13 @@ def test_shared_check_is_not_run_when_switched_off_or_acquisition_settings_diffe
     table = pd.DataFrame({"tumour_id": ["a", "b"], "file": files, "threshold": [50.0, 25.0],
                           "cross_sectional_area_mm2": [0.1, 0.1]})
     report = tmp_path / "stats_report.md"
-    report.write_text("# r\n")
+    report.write_text("# r\n", encoding="utf-8")
     assert shared.analyse(tmp_path, table, s, factors(s), families(s), report) == []
-    assert "shared_threshold_check = false" in report.read_text()
+    assert "shared_threshold_check = false" in report.read_text(encoding="utf-8")
     s["tumour"]["shared_threshold_check"] = True
     differ = acquisition.consistency(_acq({2: 650.0}))
     assert shared.analyse(tmp_path, table, s, factors(s), families(s), report, differ) == []
-    assert "not run: acquisition settings differ" in report.read_text()
+    assert "not run: acquisition settings differ" in report.read_text(encoding="utf-8")
     assert not (tmp_path / shared.FILENAME).exists()
 
 
@@ -171,9 +171,9 @@ def test_a_check_that_is_not_run_removes_the_outputs_of_an_earlier_run(tmp_path)
              tmp_path / "plots" / "perimeter_vs_shared_threshold.pdf"]
     (tmp_path / "plots").mkdir(exist_ok=True)
     for p in stale:
-        p.write_text("from an earlier run")
+        p.write_text("from an earlier run", encoding="utf-8")
     keep = tmp_path / "plots" / "cross_sectional_area_vs_fiji.png"
-    keep.write_text("not ours")
+    keep.write_text("not ours", encoding="utf-8")
     differ = acquisition.consistency(_acq({2: 650.0}))
     assert shared.analyse(tmp_path, table, s, factors(s), families(s), None, differ) == []
     assert [p for p in stale if p.exists()] == []
@@ -188,8 +188,9 @@ def test_run_writes_acquisition_table_and_the_shared_threshold_check(tmp_path, m
     prj = tmp_path / "analysis" / "tumour_exp"
     cli.main(["init", "tumour_exp", "--type", "tumour_volume"])
     p = prj / "settings.toml"
-    assert "shared_threshold_check = false" in p.read_text()
-    p.write_text(p.read_text().replace("shared_threshold_check = false", "shared_threshold_check = true"))
+    assert "shared_threshold_check = false" in p.read_text(encoding="utf-8")
+    p.write_text(p.read_text(encoding="utf-8").replace("shared_threshold_check = false", "shared_threshold_check = true"),
+                 encoding="utf-8")
     cli.main(["run", "tumour_exp", "--no-review"])
     acq = pd.read_csv(prj / "acquisition.csv")
     assert len(acq) == 4 and set(acq["pixel_type"]) == {"uint8"}
@@ -197,7 +198,7 @@ def test_run_writes_acquisition_table_and_the_shared_threshold_check(tmp_path, m
     assert set(cmp["readout"]) == {"cross_sectional_area", "perimeter"}
     assert {"shared_estimate", "direction_agree"} <= set(cmp.columns)
     assert (prj / "plots" / "cross_sectional_area_vs_shared_threshold.png").exists()
-    md = (prj / "stats_report.md").read_text()
+    md = (prj / "stats_report.md").read_text(encoding="utf-8")
     assert "## Acquisition settings" in md and "## Shared-threshold robustness check" in md
     assert "Shared threshold = median" in md
     assert "Shared threshold" in pd.ExcelFile(prj / "results.xlsx").sheet_names

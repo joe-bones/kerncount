@@ -13,7 +13,7 @@ KO_SESSION = "ready 5d KO7 030826"
 
 
 def _tumour_settings(tmp_path: Path) -> dict:
-    (tmp_path / "settings.toml").write_text('[experiment]\ntype = "tumour_volume"\n')
+    (tmp_path / "settings.toml").write_text('[experiment]\ntype = "tumour_volume"\n', encoding="utf-8")
     return settings_mod.load(tmp_path)
 
 
@@ -77,7 +77,7 @@ def test_factors_are_declared_in_settings_not_hard_coded(tmp_path):
         '[[tumour.factors]]\nname = "tumour_line"\nlevels = ["cntrl", "HERV", "N4"]\nreference = "cntrl"\nrole = "x"\n'
         '[[tumour.factors]]\nname = "clodronate"\nlevels = ["-clodro", "+clodro"]\nreference = "-clodro"\n'
         'role = "panel"\n'
-        '[[tumour.factors]]\nname = "timepoint"\nlevels = ["5d", "10d"]\nreference = "5d"\nrole = "colour"\n')
+        '[[tumour.factors]]\nname = "timepoint"\nlevels = ["5d", "10d"]\nreference = "5d"\nrole = "colour"\n', encoding="utf-8")
     layout = experiment_types.get("tumour_volume").scan_layout(raw, settings_mod.load(tmp_path))
     row = layout.iloc[0]
     assert row["timepoint"] == "10d"

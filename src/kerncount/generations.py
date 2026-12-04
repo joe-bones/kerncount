@@ -28,7 +28,7 @@ matplotlib.use("Agg")
 import numpy as np
 import pandas as pd
 
-from . import acceptance, analysis, design, fileio, manifest, modelplots, models
+from . import acceptance, analysis, design, fileio, manifest, modelplots, models, provenance
 from . import duplicates as duplicates_mod
 from . import metrics as metrics_mod
 
@@ -42,6 +42,8 @@ Layout
   results.xlsx               everything below in one readable workbook
   stats_long.csv             every test result in one long table (filterable)
   manifest.json              list of every plot and table with a one-line description (used by the browser app)
+  provenance.json            how this generation was made: kerncount version, every library version and the
+                             effective settings (each a default of this version or the project's own value)
   acceptance.csv             per-n acceptance criteria (pass / fail)
   <n>/<treatment>/           per-field values and plot for one treatment in one n
   <n>/                       one experiment: summary, Prism table, stats, plots per metric
@@ -59,7 +61,8 @@ Prism import: *_prism*.csv are Column tables (one column per treatment). In Pris
 File > Import, or open the CSV and paste into a Column table.
 
 Statistics (details: docs/statistics.md). Every control group (reference + normalise_to) gets its own tests.
-Within one n, fields are technical replicates (descriptive only): Dunnett vs each control.
+Within one n, fields are technical replicates (descriptive only): Dunnett vs each control (scipy's
+randomised p-value integration with a fixed seed, {dunnett_seed}, so p-values are identical between runs).
 Across n, each n is one biological replicate.
   Model unit: {unit_text}
   Primary test ({primary_test}): {primary_text}
@@ -68,7 +71,10 @@ Across n, each n is one biological replicate.
   the vehicle equivalence test, leave-one-n-out and the effect in every n.
 Absolute values (nuclei per field, % of nuclei, intensity) and relative values (ratio / % of each control,
 percentage-point differences for fractions) are both given.
-{extra_notes}"""
+{extra_notes}
+Software and settings
+{provenance_text}
+"""
 
 PRIMARY_TEXT = {
     "mixed": "hierarchical (mixed) model - wells in n, a separate n-to-n variance per treatment class (default: one "
@@ -86,6 +92,15 @@ STARS_LEGEND = "* p<0.05  ** p<0.01  *** p<0.001  **** p<0.0001; no mark = not s
 
 def _slug(s: str) -> str:
     return re.sub(r"[^\w.\-]+", "_", s).strip("_")
+
+
+def _read_table(path: Path) -> pd.DataFrame:
+    """A CSV this build wrote itself; an empty file (a table without rows or columns) is an empty DataFrame
+    instead of pandas' EmptyDataError, so a sparse readout never crashes the generation."""
+    try:
+        return pd.read_csv(path)
+    except pd.errors.EmptyDataError:
+        return pd.DataFrame()
 
 
 def _autosize(writer: pd.ExcelWriter):
@@ -417,7 +432,7 @@ def _raw_scale(model_status: dict, m: str) -> bool:
     return any(v.get("raw_scale") for k, v in model_status.items() if k == m or k.endswith("/" + m))
 
 
-GENERATION_FILES = {"README.txt", "generation.json", "manifest.json"}
+GENERATION_FILES = {"README.txt", "generation.json", "manifest.json", provenance.FILE}
 
 
 def _known_files(folder: Path) -> set[str] | None:
@@ -433,6 +448,8 @@ def _known_files(folder: Path) -> set[str] | None:
 
 def _build_into(out: Path, project: Path, gen: dict, image_table: pd.DataFrame, metrics: dict | None,
                 settings: dict, design_table: pd.DataFrame | None, duplicates: pd.DataFrame | None) -> Path:
+    prov = provenance.write(out, project, settings)  # spec D6: first, so it records the run as it starts
+    prov_lines = provenance.about_lines(prov)
     a = settings["analysis"]
     reg = metrics_mod.normalise(metrics)
     extra_cols = [m.column for k, m in reg.items() if k != "count"]
@@ -521,13 +538,13 @@ def _build_into(out: Path, project: Path, gen: dict, image_table: pd.DataFrame, 
                 continue
             st = analysis.per_n(vals, m, met.label, n, nd, settings)
             per_n_stats.setdefault(m, []).append(st)
-            summ = pd.read_csv(nd / f"{m}_summary.csv")
+            summ = _read_table(nd / f"{m}_summary.csv")
             per_n_summ.setdefault(m, []).append(summ)
             long_rows += manifest.rows_classical(st, "n", m, n, summ.set_index("treatment")["mean"], met.unit,
                                                  line_of_n.get(n) or None)
             if (nd / f"{m}_twoway_anova.csv").exists():
-                long_rows += manifest.rows_twoway(pd.read_csv(nd / f"{m}_twoway_pairs.csv"),
-                                                  pd.read_csv(nd / f"{m}_twoway_anova.csv"), "n", m, n, met.unit,
+                long_rows += manifest.rows_twoway(_read_table(nd / f"{m}_twoway_pairs.csv"),
+                                                  _read_table(nd / f"{m}_twoway_anova.csv"), "n", m, n, met.unit,
                                                   line_of_n.get(n) or None)
             sub = vals[vals["n"] == n]
             order_n = analysis.treatment_order(sub["treatment"], a["treatment_order"])
@@ -603,8 +620,8 @@ def _build_into(out: Path, project: Path, gen: dict, image_table: pd.DataFrame, 
             all_summ[key(m)], all_stats[key(m)] = summ, st
             long_rows += manifest.rows_classical(st, "all_n", m, None, means, met.unit, line)
             if (ad / f"{m}_twoway_anova.csv").exists():
-                long_rows += manifest.rows_twoway(pd.read_csv(ad / f"{m}_twoway_pairs.csv"),
-                                                  pd.read_csv(ad / f"{m}_twoway_anova.csv"), "all_n", m, None,
+                long_rows += manifest.rows_twoway(_read_table(ad / f"{m}_twoway_pairs.csv"),
+                                                  _read_table(ad / f"{m}_twoway_anova.csv"), "all_n", m, None,
                                                   met.unit, line)
             try:
                 _write_model_outputs(res, m, met, ad, ncol, cfg, main_ref, star_source, where)
@@ -624,6 +641,9 @@ def _build_into(out: Path, project: Path, gen: dict, image_table: pd.DataFrame, 
     dup_lines = duplicates_mod.summary_lines(duplicates) if duplicates is not None else []
     dup_aff = duplicates_mod.affected(duplicates) if duplicates is not None else {}
     notes = []
+    if gen.get("version_change"):  # spec §6.3: the previous build of this generation came from another version
+        notes.append(f"previously built with another version: {gen['version_change']} (a warning only; the version "
+                     "of this build and every library are in provenance.json)")
     if acc_sum["excluded"]:
         notes.append(f"acceptance enforced: {', '.join(acc_sum['excluded'])} left out of all-n statistics")
     if fallbacks:
@@ -661,16 +681,18 @@ def _build_into(out: Path, project: Path, gen: dict, image_table: pd.DataFrame, 
                              f"{'has' if len(clean) == 1 else 'have'} a {ref} that is neither missing nor a duplicate"
                              + (f" - {models.NEEDS_2N} for a trustworthy test" if len(clean) < 2 else ""))
     _excel(out, gen, t, used_cols, a, cfg_all, reg, metrics_live, all_summ, all_stats, per_n_summ, per_n_stats,
-           results, acc, acc_sum, model_status, out / "all_n", notes, duplicates)
+           results, acc, acc_sum, model_status, out / "all_n", notes, duplicates, prov_lines)
 
     src = "fully automatic (auto_count)" if gen["source"] == "auto" else \
         f"previous generation + manual values from column {gen['source']} of counts.csv ({gen['changes']} cells)"
     unit = cfg_all.unit
     (out / "README.txt").write_text(README.format(
-        name=gen["name"], source_text=src, built=f"{datetime.now():%Y-%m-%d %H:%M}", primary_test=cfg_all.primary_test,
+        name=gen["name"], dunnett_seed=analysis.DUNNETT_SEED, source_text=src,
+        built=f"{datetime.now():%Y-%m-%d %H:%M}", primary_test=cfg_all.primary_test,
         primary_text=PRIMARY_TEXT[cfg_all.primary_test], unit_text=UNIT_TEXT[unit],
         line_text=(" (one sub-folder per cell line: " + ", ".join(b[1].name for b in blocks) + ")") if len(blocks) > 1 else "",
-        extra_notes=("\nNotes\n" + "\n".join(f"  - {x}" for x in notes) + "\n") if notes else ""), encoding="utf-8")
+        extra_notes=("\nNotes\n" + "\n".join(f"  - {x}" for x in notes) + "\n") if notes else "",
+        provenance_text="\n".join(f"  {x}" for x in prov_lines)), encoding="utf-8")
     (out / "generation.json").write_text(json.dumps(dict(name=gen["name"], source=gen["source"], fingerprint=gen["fingerprint"],
                                                          changes=gen["changes"], built=datetime.now().isoformat(timespec="seconds"),
                                                          **({"inputs": gen["inputs"]} if gen.get("inputs") else {}),
@@ -712,7 +734,7 @@ def _build_into(out: Path, project: Path, gen: dict, image_table: pd.DataFrame, 
 
 
 def _excel(out, gen, t, used_cols, a, cfg, reg, metrics_live, all_summ, all_stats, per_n_summ, per_n_stats, results,
-           acc, acc_sum, model_status, ad, notes=(), duplicates=None):
+           acc, acc_sum, model_status, ad, notes=(), duplicates=None, provenance_lines=()):
     def base_metric(k):
         return k.split("/", 1)[1] if "/" in k else k
 
@@ -729,7 +751,8 @@ def _excel(out, gen, t, used_cols, a, cfg, reg, metrics_live, all_summ, all_stat
                  f"Primary test (drives the stars): {cfg.primary_test}; main claim: vs {cfg.primary_ref}",
                  f"Model unit: {UNIT_TEXT[unit]}",
                  "Estimands: " + "; ".join(f"{m}: {metrics_mod.estimand(met, unit)}" for m, met in metrics_live.items()),
-                 "Within-n stats treat fields as technical replicates (descriptive); Dunnett vs each control.",
+                 "Within-n stats treat fields as technical replicates (descriptive); Dunnett vs each control "
+                 f"(p-values by randomised integration with fixed seed {analysis.DUNNETT_SEED}).",
                  "All-n stats: each n = one biological replicate.",
                  "  Mixed model (sheets 'Model - ...'): wells in n (or fields, see model unit); log scale for counts and "
                  "intensities (results as ratios of means), logit for fractions (headline = difference in percentage "
@@ -752,6 +775,7 @@ def _excel(out, gen, t, used_cols, a, cfg, reg, metrics_live, all_summ, all_stat
                       " (report only)" if fails else ""))
         for nt in notes:
             lines.append(f"NOTE: {nt}")
+        lines += list(provenance_lines)
         pd.DataFrame({"": lines}).to_excel(xw, sheet_name="About", index=False, header=False)
         t[used_cols].to_excel(xw, sheet_name="Counts used", index=False)
 
@@ -787,7 +811,7 @@ def _excel(out, gen, t, used_cols, a, cfg, reg, metrics_live, all_summ, all_stat
                     m = f.name[: -len("_twoway_anova.csv")]
                     g = f.with_name(f"{m}_twoway_{kind}.csv")
                     if g.exists():
-                        tab = pd.read_csv(g)
+                        tab = _read_table(g)
                         tab.insert(0, "metric", m)
                         if level == "per n":
                             tab.insert(0, "n", f.parent.name)

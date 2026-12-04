@@ -246,7 +246,7 @@ def test_raw_scale_metric_flagged_in_generation_outputs(tmp_path):
     rng = np.random.default_rng(9)
     tab = _gen_table(rng, ns=("n1", "n2", "n3", "n4"))
     out, _ = _build(tmp_path, tab, img_extra={"intensity_C1_nucleus": rng.normal(1.0, 3.0, len(tab))})
-    man = json.loads((out / "manifest.json").read_text())
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     ms = man["model_status"]["intensity_C1_nucleus"]
     assert ms["raw_scale"] and ms["effect_type"] == "difference"
     assert man["estimands"]["intensity_C1_nucleus"]["headline"] == "difference"
@@ -319,7 +319,7 @@ def test_one_n_keeps_all_n_files_columns_and_has_no_stars(tmp_path):
     assert c["estimate"].notna().all() and c["p"].isna().all() and (c["note"] == "needs ≥ 2 n").all()
     st = pd.read_csv(one / "all_n" / "count_stats.csv")
     assert st["p"].isna().all() and st["note"].str.contains("needs ≥ 2 n").all()
-    man = json.loads((one / "manifest.json").read_text())
+    man = json.loads((one / "manifest.json").read_text(encoding="utf-8"))
     assert man["model_status"]["count"]["across_n_inference"] is False
     assert any("only one n" in x for x in man["notes"])
     # per-n level: technical intervals, labelled descriptive
@@ -354,7 +354,7 @@ def test_cell_lines_are_never_pooled(tmp_path):
     assert not (out / "all_n" / "count_contrasts.csv").exists()
     pn = pd.read_csv(out / "all_n" / "U251" / "count_per_n_ratios.csv")
     assert set(pn["n"]) == {"n1", "n2"}
-    man = json.loads((out / "manifest.json").read_text())
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert man["cell_lines"] == ["LN229", "U251"]
     assert {f["path"] for f in man["all_n_folders"]} == {"all_n/LN229", "all_n/U251"}
     assert set(man["model_status"]) >= {"U251/count", "LN229/count"}
@@ -373,7 +373,7 @@ def test_one_cell_line_plus_unlabelled_ns_is_labelled_so(tmp_path):
     rng = np.random.default_rng(4)
     tab = _gen_table(rng)
     out, _ = _build(tmp_path, tab, img_extra={"cell_line": np.where(tab["n"] == "n3", "", "U251")})
-    man = json.loads((out / "manifest.json").read_text())
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert man["all_n_folders"][0]["cell_line"] == "U251 + unlabelled"
     assert any("n3 have no cell line set" in x for x in man["notes"])
     sl = pd.read_csv(out / "stats_long.csv")
@@ -393,7 +393,7 @@ def test_negative_control_is_excluded_everywhere(tmp_path):
     used = pd.read_csv(out / "counts_used.csv")
     neg = used[used["treatment"] == "2nd only"]
     assert len(neg) and neg["excluded"].all() and neg["source"].str.contains("negative control").all()
-    man = json.loads((out / "manifest.json").read_text())
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert man["negative_control"] == {"treatment": "2nd only", "present": True}
     assert any("negative control" in x for x in man["notes"])
     about = pd.read_excel(out / "results.xlsx", sheet_name="About", header=None)[0].astype(str)
@@ -445,7 +445,7 @@ def test_density_outputs_in_generation(tmp_path):
     assert (out / "n1" / "readout_frac_x_density.png").exists()
     ct = pd.read_csv(out / "all_n" / "readout_frac_x_density_adjusted_contrasts.csv")
     assert {"density_overlap", "density_flag", "raw_pp_difference", "slope_slope"} <= set(ct.columns)
-    man = json.loads((out / "manifest.json").read_text())
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     kinds = {f["path"]: f["kind"] for f in man["files"]}
     assert kinds["all_n/readout_frac_x_density.png"] == "model"
     sl = pd.read_csv(out / "stats_long.csv")
@@ -473,10 +473,10 @@ def test_duplicate_raw_images_are_found_cached_and_fail_acceptance(tmp_path):
     assert duplicates.summary_lines(dup) == [
         "n3 / Control images 1-2 = n3 / LyoVec images 1-2 (2 identical file(s); different conditions)"]
     # cached by size + mtime: a second run does not read the files again
-    cache = json.loads((tmp_path / "_work" / "file_hashes.json").read_text())
+    cache = json.loads((tmp_path / "_work" / "file_hashes.json").read_text(encoding="utf-8"))
     k = str(raw / "ctrl" / "1.tif")
     cache[k]["sha256"] = "pretend"
-    (tmp_path / "_work" / "file_hashes.json").write_text(json.dumps(cache))
+    (tmp_path / "_work" / "file_hashes.json").write_text(json.dumps(cache), encoding="utf-8")
     assert duplicates.file_hashes([k], tmp_path / "_work" / "file_hashes.json")[k] == "pretend"
     # acceptance: the n with images shared across conditions fails
     used = table.assign(count=50, excluded=False, qc_level="high")
@@ -501,7 +501,7 @@ def test_duplicates_in_generation_about_and_manifest(tmp_path):
     gen = dict(name="g1", table=tab, source="auto", changes=0, fingerprint="x")
     out = generations.build(tmp_path, gen, tab[["n", "treatment", "image"]].assign(qc_level="high"), {}, s,
                             duplicates=dup)
-    man = json.loads((out / "manifest.json").read_text())
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     assert man["duplicates"]["cross_condition"] == 2 and man["duplicates"]["affected"] == {"n3": ["Control", "LyoVec"]}
     assert any("DUPLICATE RAW IMAGES" in x for x in man["notes"])
     assert any(f["path"] == "duplicates.csv" for f in man["files"])
@@ -516,10 +516,10 @@ def test_duplicates_in_generation_about_and_manifest(tmp_path):
 def test_manifest_lists_every_file_with_new_outputs(tmp_path):
     rng = np.random.default_rng(9)
     out, _ = _build(tmp_path, _gen_table(rng))
-    man = json.loads((out / "manifest.json").read_text())
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     listed = {f["path"] for f in man["files"]}
     on_disk = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.suffix in (".png", ".csv", ".xlsx")}
-    assert on_disk == listed
+    assert on_disk | {"provenance.json"} == listed  # spec D6: provenance.json is listed too
     for f in man["files"]:
         assert f["level"] in manifest.LEVELS and f["kind"] in manifest.KINDS and f["description"]
         assert "cell_line" in f
@@ -528,3 +528,23 @@ def test_manifest_lists_every_file_with_new_outputs(tmp_path):
     assert man["estimands"]["readout_frac_x"]["headline"] == "pp_difference"
     sl = pd.read_csv(out / "stats_long.csv")
     assert list(sl.columns) == manifest.STATS_LONG_COLUMNS
+
+
+def test_one_n_readout_with_values_in_only_one_condition_is_not_testable(tmp_path):
+    """Single-n Ki-67 slice with few positive nuclei: a readout has values for one condition only. The all-n two-way
+    placeholder used to write an empty *_twoway_pairs.csv and pd.read_csv raised EmptyDataError."""
+    rng = np.random.default_rng(11)
+    tab = _gen_table(rng, ns=("n1",))
+    frac = np.where(tab["treatment"] == "Control", rng.uniform(0.05, 0.3, len(tab)), np.nan)
+    out, _ = _build(tmp_path, tab, img_extra={"readout_frac_x": frac})
+    pairs = pd.read_csv(out / "all_n" / "readout_frac_x_twoway_pairs.csv")
+    assert len(pairs) == 0 and {"comparison", "p_adj", "note"} <= set(pairs.columns)
+    sl = pd.read_csv(out / "stats_long.csv")
+    fx = sl[(sl["metric"] == "readout_frac_x") & (sl["level"] == "all_n")]
+    assert len(fx) and fx["p_adj"].isna().all()
+
+
+def test_generation_reads_an_empty_table_it_wrote_as_empty(tmp_path):
+    p = tmp_path / "x_twoway_pairs.csv"
+    pd.DataFrame().to_csv(p, index=False)  # what an empty DataFrame writes: no header, no rows
+    assert generations._read_table(p).empty

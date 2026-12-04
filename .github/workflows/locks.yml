@@ -1,0 +1,26 @@
+name: Locks up to date
+# Fails when locks/lock-*.txt are stale relative to pyproject.toml (fix: sh scripts/lock.sh, commit locks/).
+# release.yml runs the same check before publishing.
+on:
+  pull_request:
+    paths: ["pyproject.toml", "locks/**", "scripts/lock.sh"]
+  push:
+    branches: [main]
+    paths: ["pyproject.toml", "locks/**", "scripts/lock.sh"]
+
+permissions:
+  contents: read
+
+env:
+  # = uvVersion in launcher/uv.go and UV_VERSION in release.yml (launcher test TestCIUsesThePinnedUV)
+  UV_VERSION: "0.13.12"
+
+jobs:
+  locks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: sh scripts/lock.sh --check

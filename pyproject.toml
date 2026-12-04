@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kerncount"
-version = "0.4.1"
+version = "0.5.0"
 description = "Automated nucleus counting, intensity measurement and multi-n analysis for fluorescence images"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -47,7 +47,7 @@ kerncount = "kerncount.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-kerncount = ["models/**/*", "web/*"]
+kerncount = ["models/**/*", "web/*", "update/selftest/*.png"]
 
 [tool.pytest.ini_options]
 # heavy simulations (type I error loops) and large generation builds are marked slow and skipped by default;

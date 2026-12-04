@@ -1,0 +1,215 @@
+name: Release
+# Publishes a GitHub release for a pushed tag vX.Y.Z (or vX.Y.Z-rcN as a pre-release, which releases/latest skips).
+# Assets: wheel + sdist, locks/lock-*.txt, latest.json, SHA256SUMS, kerncount.exe, kerncount-mac.zip.
+# Order: check -> build -> manifest (latest.json) -> launchers (embed the release's own wheel + locks + latest.json,
+# KERNCOUNT_RELEASE_DIR) -> publish (SHA256SUMS over everything). So the wheel a new user's launcher installs has
+# exactly the published hash. smoke and regression (regression.yml) test the built wheel alongside; publish needs both.
+# See docs/releasing.md and ADR 0005. Nothing here runs on branches or pull requests.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # = uvVersion in launcher/uv.go: locks are produced and tested with the uv the launcher runs (launcher test
+  # TestCIUsesThePinnedUV keeps them equal)
+  UV_VERSION: "0.13.12"
+  # exact Python every release environment is built with; goes into latest.json ("python")
+  PYTHON_VERSION: "3.12.16"
+
+jobs:
+  check:
+    name: Check versions, changelog, locks
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Tag == pyproject version == __version__, CHANGELOG section with results impact
+        run: uv run --no-project --python 3.12 python scripts/release_manifest.py check --tag "$GITHUB_REF_NAME"
+      - name: Locks up to date with pyproject.toml
+        run: sh scripts/lock.sh --check
+      - id: meta
+        run: |
+          tag="$GITHUB_REF_NAME"
+          version="${tag#v}"; version="${version%%-*}"
+          case "$tag" in *-rc*) prerelease=true ;; *) prerelease=false ;; esac
+          {
+            echo "version=$version"
+            echo "prerelease=$prerelease"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build wheel and sdist
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv build
+      - name: Wheel has the expected name
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: test -f "dist/kerncount-$VERSION-py3-none-any.whl"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: python-dist
+          path: dist/
+          if-no-files-found: error
+
+  smoke:
+    name: Smoke install (${{ matrix.platform }})
+    needs: [check, build]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows-x86_64
+            python: .smoke/Scripts/python.exe
+            sysplatform: win-amd64
+          - os: macos-15
+            platform: macos-arm64
+            python: .smoke/bin/python
+            sysplatform: arm64
+          - os: macos-15-intel
+            platform: macos-x86_64
+            python: .smoke/bin/python
+            sysplatform: x86_64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      PY: ${{ matrix.python }}
+      PLATFORM: ${{ matrix.platform }}
+      SYSPLATFORM: ${{ matrix.sysplatform }}
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          version: ${{ env.UV_VERSION }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: python-dist
+          path: dist/
+      - name: Environment as the updater builds it (spec Contracts, install sequence)
+        run: |
+          uv python install --managed-python "$PYTHON_VERSION"
+          uv venv --managed-python --python "$PYTHON_VERSION" .smoke
+          "$PY" -c "import sysconfig, sys; p = sysconfig.get_platform(); print(p); sys.exit(0 if p.endswith(sys.argv[1]) else 1)" "$SYSPLATFORM"
+          uv pip sync --python "$PY" --require-hashes "locks/lock-$PLATFORM.txt"
+          uv pip install --python "$PY" --no-deps "dist/kerncount-$VERSION-py3-none-any.whl"
+      - name: Import smoke test
+        run: |
+          "$PY" -P -c "import kerncount, numpy, scipy, pandas, statsmodels, skimage; assert kerncount.__version__ == '$VERSION', kerncount.__version__"
+          "$PY" -P -c "import tensorflow, stardist; print('tensorflow', tensorflow.__version__, 'stardist', stardist.__version__)"
+      - name: Fast test suite against the installed wheel
+        run: |
+          uv pip install --python "$PY" pytest
+          "$PY" -m pytest -q tests
+
+  regression:
+    # Results regression gate (D7/D8, docs/regression.md): the private dataset through every pipeline with this
+    # wheel, compared with the previous release's reference outputs against the CHANGELOG results impact.
+    # Without the REGRESSION_TOKEN secret it passes with a warning (nothing compared), so publish can require it.
+    name: Regression gate
+    needs: [check, build]
+    uses: ./.github/workflows/regression.yml
+    with:
+      dist-artifact: python-dist
+    secrets:
+      REGRESSION_TOKEN: ${{ secrets.REGRESSION_TOKEN }}
+
+  manifest:
+    name: latest.json (from the built wheel + committed locks)
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: python-dist
+          path: release/
+      - name: Collect wheel, sdist and locks; write latest.json (and the release notes)
+        run: |
+          cp locks/lock-windows-x86_64.txt locks/lock-macos-arm64.txt locks/lock-macos-x86_64.txt release/
+          mkdir -p notes
+          python3 -I scripts/release_manifest.py build \
+            --tag "$GITHUB_REF_NAME" --python "$PYTHON_VERSION" --assets release --notes notes/notes.md
+          ls -l release/
+          cat release/latest.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-assets
+          path: release/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-notes
+          path: notes/
+          if-no-files-found: error
+
+  launchers:
+    name: Launchers (embed the release-assets artifact)
+    needs: [check, manifest]
+    uses: ./.github/workflows/build-exe.yml
+    with:
+      release-artifact: release-assets
+
+  publish:
+    name: Publish release
+    needs: [check, build, smoke, regression, manifest, launchers]
+    if: >-
+      !cancelled() && needs.check.result == 'success' && needs.build.result == 'success' &&
+      needs.smoke.result == 'success' && needs.manifest.result == 'success' &&
+      needs.launchers.result == 'success' && needs.regression.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+      PRERELEASE: ${{ needs.check.outputs.prerelease }}
+    steps:
+      # No third-party actions in this job: it holds contents: write (publishes what clients auto-install).
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-assets
+          path: release/
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-notes
+          path: notes/
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: kerncount-launchers
+          path: release/
+      - name: Re-check latest.json against the assets, write SHA256SUMS over everything
+        run: |
+          ls -l release/
+          python3 -I scripts/release_manifest.py sums --assets release
+          cat release/SHA256SUMS
+      - name: Create the release (draft until every asset is uploaded)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=""
+          if [ "$PRERELEASE" = "true" ]; then flags="--prerelease"; fi
+          # shellcheck disable=SC2086
+          gh release create "$GITHUB_REF_NAME" release/* --draft --verify-tag $flags \
+            --title "kerncount $GITHUB_REF_NAME" --notes-file notes/notes.md
+          gh release edit "$GITHUB_REF_NAME" --draft=false

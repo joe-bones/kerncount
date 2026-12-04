@@ -1,0 +1,100 @@
+name: Regression
+# The results regression gate (spec D7/D8, docs/regression.md): the private dataset in joe-bones/kerncount-regression
+# is run through every pipeline with the release wheel installed exactly as the updater installs it (macOS arm64
+# lock), and compared with the reference outputs of the previous release (scripts/regression.py gate):
+#   identical -> pass; different + CHANGELOG `Results impact: none` -> FAIL; different + `may change results` ->
+#   pass. The normalised outputs are always uploaded (artifact `regression-outputs`): commit them to the
+#   regression repository as references/<X.Y.Z>/ after the release.
+# Without the REGRESSION_TOKEN secret nothing is compared: the job warns, except for a final release (vX.Y.Z, not
+# -rcN) whose CHANGELOG section declares `Results impact: none`, which fails (an unverified claim; same rule when no
+# older reference exists).
+# Called by release.yml (wheel from its build job), or run by hand from the Actions tab (wheel built from the
+# selected ref; version and results impact from its pyproject.toml / CHANGELOG.md).
+on:
+  workflow_call:
+    inputs:
+      dist-artifact:
+        description: artifact holding the wheel to test (empty = build it from this checkout)
+        type: string
+        required: false
+        default: ""
+    secrets:
+      REGRESSION_TOKEN:
+        required: false
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  UV_VERSION: "0.13.12"
+  PYTHON_VERSION: "3.12.16"   # keep equal to release.yml
+  PLATFORM: macos-arm64       # the lock the environment is built from; references are made on this platform
+
+jobs:
+  gate:
+    name: Regression gate (macos-arm64)
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      HAS_TOKEN: ${{ secrets.REGRESSION_TOKEN != '' }}
+      PY: .regression/bin/python
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - if: env.HAS_TOKEN == 'true'
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          version: ${{ env.UV_VERSION }}
+      - if: env.HAS_TOKEN == 'true' && inputs.dist-artifact != ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ${{ inputs.dist-artifact }}
+          path: dist/
+      - name: Build the wheel (run by hand)
+        if: env.HAS_TOKEN == 'true' && inputs.dist-artifact == ''
+        run: uv build --wheel
+      - name: Version being released (tag, else pyproject.toml)
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+        run: |
+          if [ "$REF_TYPE" = "tag" ]; then version="$GITHUB_REF_NAME"
+          else version=$(python3 -I -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Without the regression data (fails a final release that declares 'Results impact: none')
+        if: env.HAS_TOKEN != 'true'
+        run: python3 scripts/regression.py without-data --version "$VERSION"
+      - name: Environment as the updater builds it (spec Contracts, install sequence)
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          uv python install --managed-python "$PYTHON_VERSION"
+          uv venv --managed-python --python "$PYTHON_VERSION" .regression
+          uv pip sync --python "$PY" --require-hashes "locks/lock-$PLATFORM.txt"
+          uv pip install --python "$PY" --no-deps dist/kerncount-*-py3-none-any.whl
+      - name: Check out the regression data (private)
+        if: env.HAS_TOKEN == 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: joe-bones/kerncount-regression
+          token: ${{ secrets.REGRESSION_TOKEN }}
+          path: regression-data
+          persist-credentials: false
+      - name: Run the dataset, compare with the previous release, check the declared results impact
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          "$PY" scripts/regression.py gate --dataset regression-data/dataset \
+            --references regression-data/references --version "$VERSION" \
+            --out regression-outputs --report regression-report.md --work "$RUNNER_TEMP/regression-work"
+      - name: Report in the job summary
+        if: always() && env.HAS_TOKEN == 'true'
+        run: if [ -f regression-report.md ]; then cat regression-report.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - if: always() && env.HAS_TOKEN == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: regression-outputs
+          path: |
+            regression-outputs/
+            regression-report.md
+          if-no-files-found: warn

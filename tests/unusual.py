@@ -61,7 +61,7 @@ def project(root: Path, data: list[dict], settings_over: dict | None = None, nam
     for k, v in (settings_over or {}).items():
         over.setdefault(k, {}).update(v)
     sp = prj / "settings.toml"
-    sp.write_text(settings_form.update_text(sp.read_text(), settings_form.coerce(over)))
+    sp.write_text(settings_form.update_text(sp.read_text(encoding="utf-8"), settings_form.coerce(over)), encoding="utf-8")
     s = settings.load(prj)
     lay = discover.scan(raw)
     if "cell_line" in d and d["cell_line"].astype(bool).any():
@@ -167,7 +167,7 @@ def image_project(root: Path, spec: dict, settings_over: dict | None = None, nam
     for k, v in (settings_over or {}).items():
         over.setdefault(k, {}).update(v)
     sp = prj / "settings.toml"
-    sp.write_text(settings_form.update_text(sp.read_text(), settings_form.coerce(over)))
+    sp.write_text(settings_form.update_text(sp.read_text(encoding="utf-8"), settings_form.coerce(over)), encoding="utf-8")
     discover.write_layout(discover.scan(raw, files="interleaved", n_channels=2), prj / "layout.csv")
     return prj
 

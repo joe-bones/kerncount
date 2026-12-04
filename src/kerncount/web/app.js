@@ -2,8 +2,10 @@
 // kerncount web interface. Plain JavaScript, no build step, no external libraries (works offline).
 // Talks to gui.py over /api/* (token in X-Token / ?t=). Files: app.js (shell, experiment home, set-up, images),
 // results.js (results explorer, statistics table, layer comparison), intensity.js (intensity page, blinded
-// cut-off tuning), plan.js (planner, plate maps). Navigation state lives in the URL hash:
+// cut-off tuning), plan.js (planner, plate maps), update.js (update banner, Settings › About). Navigation state lives
+// in the URL hash:
 //   #<experiment>/<section>?key=value&...   (deep links; also used by headless screenshots)
+//   #about                                  Settings › About (version, updates)
 
 const S = { state: null, exp: null, sec: "home", params: {}, project: null, ov: null, logNext: 0, running: false,
             counts: null, round: null, pending: {}, sel: null, review: null, reviewN: null, reviewT: null, reviewQ: "all",
@@ -126,6 +128,8 @@ function setP(obj, rerender = true) {  // change parameters of the current secti
   if (rerender) render();
 }
 async function applyHash() {
+  S.about = location.hash === "#about";
+  if (S.about) { if (S.exp) resetExp(); S.exp = null; await refreshState(); return render(); }
   const h = parseHash();
   if (h.exp !== S.exp) resetExp();
   S.exp = h.exp; S.sec = SEC_TITLE[h.sec] ? h.sec : "home"; S.params = h.params;
@@ -170,6 +174,7 @@ const RENDER = {};  // section -> async (body, exp info) ; filled below and in t
 async function render() {
   const tok = ++S.renderTok, m = $("main");
   renderSide();
+  if (S.about) return renderAbout(m);  // update.js
   if (!S.exp) return renderWelcome(m);
   const e = expInfo();
   if (!e) { S.exp = null; return renderWelcome(m); }
@@ -898,6 +903,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   // the static page's buttons (index.html has no inline handlers)
   $("btnWorkspace").addEventListener("click", () => go(null));
   $("btnQuit").addEventListener("click", () => quitApp());
+  $("btnAbout").addEventListener("click", () => updAbout());
   $("btnNewExp").addEventListener("click", () => newExperiment());
   $("logHead").addEventListener("click", ev => toggleLog(ev));
   $("stopBtn").addEventListener("click", ev => stopJob(ev));
@@ -907,4 +913,5 @@ window.addEventListener("DOMContentLoaded", async () => {
   if (!(h.exp && ex.find(e => e.name === h.exp)) && ex.length === 1) history.replaceState(null, "", hashFor(ex[0].name, "home", {}));
   await applyHash();
   pollLog();
+  if (!S.about) updPoll();  // the update banner (About polls by itself)
 });

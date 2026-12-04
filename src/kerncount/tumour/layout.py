@@ -198,8 +198,17 @@ def unavailable_sessions(raw: Path) -> dict[str, str]:
     raw = Path(raw)
     if not raw.is_dir():
         return {}
-    return {d.name: os.readlink(d) for d in sorted(raw.iterdir())
+    return {d.name: link_target(d) for d in sorted(raw.iterdir())
             if d.is_symlink() and not d.exists() and not d.name.startswith(SYSTEM_PREFIXES)}
+
+
+def link_target(link: Path) -> str:
+    """Where a symbolic link points, as the user would type it. On Windows os.readlink returns the extended-length
+    form (\\\\?\\C:\\... or \\\\?\\UNC\\server\\share\\...), which means nothing to a user: drop that prefix."""
+    t = os.readlink(link)
+    if t.startswith("\\\\?\\UNC\\"):
+        return "\\\\" + t[8:]
+    return t[4:] if t.startswith("\\\\?\\") else t
 
 
 def _walk(folder: Path, recursive: bool = True) -> list[tuple[str, str]]:
@@ -607,7 +616,7 @@ def validate(layout: pd.DataFrame, raw: Path | None, settings: dict) -> Validati
     problems: list[str] = []
     warnings: list[str] = []
     if raw is not None and not Path(raw).is_dir():  # ticket 13: data on an external drive that is not mounted
-        problems.append(f"the raw folder {str(raw)!r} is not available (external drive not mounted?): connect it and "
+        problems.append(f"the raw folder '{raw}' is not available (external drive not mounted?): connect it and "
                         "run again; existing results stay viewable")
         raw = None
     gone_sessions = unavailable_sessions(raw) if raw is not None else {}
@@ -698,7 +707,7 @@ def validate(layout: pd.DataFrame, raw: Path | None, settings: dict) -> Validati
                         f"for its rows in layout.csv")
 
     for session, files in unavailable.items():
-        problems.append(f"session folder {session!r} is not available: it links to {gone_sessions[session]!r}, which "
+        problems.append(f"session folder {session!r} is not available: it links to '{gone_sessions[session]}', which "
                         f"is not there (external drive not mounted?); {len(files)} tumour{'s' if len(files) != 1 else ''}"
                         " cannot be measured. Connect the drive and run again, or set include = no for its rows; "
                         "existing results stay viewable")

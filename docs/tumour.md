@@ -273,7 +273,8 @@ at the microscope).
 - `results.xlsx` — sheets About (analysis plan, lock hash, levels without data), Tumours (tumours.csv + `<name>_pct`
   columns), Statistics (= stats_long), Estimated means (absolute and % of reference with CIs), Families.
 - `stats_report.md` — the locked plan (readout split, families) and one table per readout and family.
-- `lock_log.csv` — unlocks and changes of the analysis plan after results existed, and runs with a changed plan
+- `lock_log.csv` — unlocks and changes of the analysis plan after results existed, runs with a changed plan and
+  runs on another kerncount version (`version` rows)
   (copied into the About lines of the report and `results.xlsx`; see "Web interface and the analysis-plan lock").
 - Sensitivity (ticket 08): `plots/<name>_residuals.png|pdf` (residuals by group with each group's SD + normal QQ
   of the studentised residuals), sheet **Sensitivity** in `results.xlsx` (one row per contrast: Welch CI/df/p/Holm p,
@@ -554,6 +555,19 @@ outside the web interface; a run also ends a pending unlock). `results.analyse` 
 writing and appends `lock_log.report_lines` to the About lines, so the history (old → new lock, reasons) is printed in
 `stats_report.md` and the About sheet of `results.xlsx`. Not part of the plan (free to change): display roles,
 exploratory-only measurement scales (roughness, slab, surface grid), QC, sweep, sensitivity and planner settings.
+
+**Version gate (`version_gate.py`, spec §6.3 / D5).** Before a run, the kerncount version in the results'
+`provenance.json` is compared with the running one. The combined results impact of every release in between (D13)
+comes from the release history the update check left on this computer (`<home>/update-check.json`,
+`<home>/downloads/<version>/latest.json`; never fetched here). Results impact `none` → the run goes ahead and logs a
+`version` row (`0.5.0 -> 0.5.1: results impact none`). `may change results` → the run is **blocked like a plan
+change**: the message lists the impacting releases with their details and the defaults that changed
+(`diff_provenance`); reinstall the version that built the results, or unlock with a reason (`--unlock "why"`, or
+Unlock on the analysis-plan card), and the run logs the `version` row with that unlock. Unknown counts as `may change
+results`: results without provenance.json, a development build on either side, a version missing from the history,
+results from a newer version, or no release history at all (offline / never checked — the message says so).
+Cell-count / intensity projects are never blocked: a generation built by another version gets a warning in the run
+log, and a rebuild notes the earlier version in the generation's README.
 
 ## Memory
 One stack at a time: uint8 stack + float32 smoothed copy, then mask + int32 labels; peak ≈ 10 × the stack size

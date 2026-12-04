@@ -148,7 +148,7 @@ def measure(project_dir: Path, layout: pd.DataFrame, settings: dict, measurement
         okey = _key([src] + [p for p in (stats, mask) if p is not None], ts)
         key = f"{okey}:{readouts_key(ts)}"
         cache, mpath = work / f"{slug(tid)}.fiji.json", work / f"{slug(tid)}.fiji.labels.tif"
-        cached = json.loads(cache.read_text()) if cache.exists() else None
+        cached = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else None
         if cached and cached.get("key") == key and cached.get("n_layers") == nl:
             r = cached["readouts"]
         elif (cached and cached.get("objects_key") == okey and cached.get("n_layers") == nl
@@ -158,14 +158,14 @@ def measure(project_dir: Path, layout: pd.DataFrame, settings: dict, measurement
                 r.update(_sections(tifffile.imread(mpath), voxel_size_um(src), ShapeOptions.from_settings(ts),
                                    r["fiji_section_source"]))
             cache.write_text(json.dumps({"tumour_id": tid, "key": key, "objects_key": okey, "n_layers": nl,
-                                         "readouts": r}, indent=1, default=float))
+                                         "readouts": r}, indent=1, default=float), encoding="utf-8")
         else:
             r, main = _readouts(src, stats, mask, int(ts["fiji_min_voxels"]), bool(ts["fiji_fallback"]), nl,
                                 ShapeOptions.from_settings(ts))
             if main is not None:
                 tifffile.imwrite(mpath, main, compression="zlib", compressionargs={"level": 6})
             cache.write_text(json.dumps({"tumour_id": tid, "key": key, "objects_key": okey, "n_layers": nl,
-                                         "readouts": r}, indent=1, default=float))
+                                         "readouts": r}, indent=1, default=float), encoding="utf-8")
             if r["fiji_note"]:
                 print(f"  {tid}: Fiji legacy: {r['fiji_note']}", flush=True)
         rows.append({"tumour_id": tid, **r})

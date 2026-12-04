@@ -21,7 +21,7 @@ OME = ('<?xml version="1.0" encoding="UTF-8"?><OME xmlns="http://www.openmicrosc
 
 
 def _settings(tmp_path: Path, extra: str = "") -> dict:
-    (tmp_path / "settings.toml").write_text('[experiment]\ntype = "tumour_volume"\n' + extra)
+    (tmp_path / "settings.toml").write_text('[experiment]\ntype = "tumour_volume"\n' + extra, encoding="utf-8")
     return settings_mod.load(tmp_path)
 
 
@@ -235,7 +235,7 @@ def test_a_renamed_session_folder_keeps_layout_edits_and_reinit_carries_them_ove
     assert {"file_date", "session_label", "acquisition_day"} <= set(new.columns) and "date" not in new.columns
     assert (new["file_date"] == "2026-08-03").all()
     backups = list((prj / "_work" / "backups").glob("layout*.csv"))
-    assert backups and "ready 5d KO7 030826" in backups[0].read_text()  # never overwritten silently
+    assert backups and "ready 5d KO7 030826" in backups[0].read_text(encoding="utf-8")  # never overwritten silently
 
     capsys.readouterr()
     cli.main(["init", "tumour_exp"])  # nothing moved now: layout.csv kept, fresh scan beside it
@@ -290,7 +290,7 @@ def test_caches_and_review_codes_survive_a_session_folder_rename(tmp_path, monke
     cli.main(["init", "tumour_exp", "--type", "tumour_volume"])
     cli.main(["run", "tumour_exp"])
     before = pd.read_csv(prj / "tumours.csv")
-    key = (prj / "review_key.csv").read_text()
+    key = (prj / "review_key.csv").read_text(encoding="utf-8")
     work = {p.name: p.stat().st_mtime_ns for p in (prj / "_work" / "tumour").iterdir()}
 
     (raw / "ready 5d KO7 030826").rename(raw / "5d K07")
@@ -304,7 +304,7 @@ def test_caches_and_review_codes_survive_a_session_folder_rename(tmp_path, monke
     cli.main(["init", "tumour_exp"])
     cli.main(["run", "tumour_exp"])  # after re-init
     after = pd.read_csv(prj / "tumours.csv")
-    assert (prj / "review_key.csv").read_text() == key
+    assert (prj / "review_key.csv").read_text(encoding="utf-8") == key
     assert {p.name: p.stat().st_mtime_ns for p in (prj / "_work" / "tumour").iterdir()
             if p.name in work} == work  # no cache file rewritten
     assert list(after["tumour_id"]) == list(before["tumour_id"])
@@ -451,7 +451,7 @@ def test_report_states_the_batch_definition(tmp_path):
     s = stats_settings(batch="acquisition_day")
     t = table.build(lay_, meas, s)
     get("tumour_volume").analyse(tmp_path, t, s, RunOptions())
-    md = (tmp_path / "stats_report.md").read_text()
+    md = (tmp_path / "stats_report.md").read_text(encoding="utf-8")
     assert "Batch definition: acquisition_day" in md
     assert "Batches: 2026-08-15, 2026-08-17" in md
 

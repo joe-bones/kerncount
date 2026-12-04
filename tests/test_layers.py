@@ -177,7 +177,7 @@ def test_generation_writes_layers_metadata_and_source_files(tmp_path):
     assert m.loc["frac_positive", "estimate"] == pytest.approx(-24, abs=4)
     conc = pd.read_csv(out / "all_n" / "layers_Ki67_concordance.csv")
     assert {"summary", "changes_at", "conclusion_agrees"} <= set(conc.columns)
-    man = json.loads((out / "manifest.json").read_text())
+    man = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
     kinds = {f["path"]: f["kind"] for f in man["files"]}
     assert kinds["all_n/layers_Ki67_vs_LyoVec.png"] == "layers" and kinds["n1/layers_Ki67_concordance.csv"] == "layers"
     assert [x["key"] for x in man["layers"]["Ki67"]["layers"]] == [k for k, _, _ in layers.LADDER]
@@ -207,3 +207,19 @@ def test_input_state_describes_cutoff_and_metadata_changes(tmp_path):
     assert ch and "cell line n1: LN229 -> U251" in ch[0]
     # a DAPI-only table has no intensity state: unaffected by intensity rules
     assert pipeline.input_state(P, tab[["n", "treatment", "image"]], dt)["intensity_fingerprint"] == ""
+
+
+def test_input_state_reads_cutoffs_written_with_the_project_delimiter(tmp_path):
+    """intensity_report writes cutoffs.csv with the project's csv_delimiter; input_state must read it back the same
+    way, or a ';' project silently loses its cut-offs from the generation's input summary."""
+    class P:
+        path = tmp_path
+        delim = ";"
+
+    tab = _ladder_table(("n1",))
+    dt = design.assign(tab[["n", "treatment", "image"]], _settings(), None)
+    (tmp_path / "intensity").mkdir()
+    pd.DataFrame([dict(n="n1", channel="Ki67", measure="mean", rule="lod", value=120.5)]).to_csv(
+        tmp_path / "intensity" / "cutoffs.csv", index=False, sep=";")
+    assert pipeline.input_state(P, tab, dt)["cutoffs"] == [
+        dict(n="n1", channel="Ki67", measure="mean", rule="lod", value=120.5)]

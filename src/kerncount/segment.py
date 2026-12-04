@@ -14,7 +14,16 @@ os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
 
 MODEL_DIR = Path(__file__).parent / "models"  # weights shipped with (or saved next to) the package
 # per-user cache for downloaded weights when the package folder is read-only (installed system-wide, an app bundle)
-USER_MODEL_DIR = Path(os.environ.get("KERNCOUNT_MODELS") or Path.home() / ".kerncount" / "models")
+USER_MODEL_DIR = Path.home() / ".kerncount" / "models"
+MODELS_ENV = "KERNCOUNT_MODELS"  # the launcher sets <home>/models: shared by every installed version
+
+
+def model_dirs() -> list[Path]:
+    """Where StarDist weights are looked for and saved, in order: KERNCOUNT_MODELS when set (the launcher's
+    <home>/models, shared across versions, so an update doesn't download the weights again), then the package's own
+    models/ folder, then ~/.kerncount/models."""
+    env = os.environ.get(MODELS_ENV)
+    return ([Path(env)] if env else []) + [MODEL_DIR, USER_MODEL_DIR]
 STARDIST_MODEL = "2D_versatile_fluo"
 
 
@@ -30,9 +39,8 @@ def _writable(d: Path) -> bool:
 
 
 def model_cache_dir() -> Path | None:
-    """Where downloaded StarDist weights are kept: the package's models/ folder when it is writable, else
-    ~/.kerncount/models (KERNCOUNT_MODELS overrides). None when neither is writable."""
-    return next((d for d in (MODEL_DIR, USER_MODEL_DIR) if _writable(d)), None)
+    """Where downloaded StarDist weights are kept: the first writable of model_dirs(). None when none is."""
+    return next((d for d in model_dirs() if _writable(d)), None)
 
 
 @dataclass
@@ -73,6 +81,32 @@ def estimate_diameter(img: np.ndarray) -> float | None:
 # ---------------------------------------------------------------- backends
 
 _MODEL = None
+DOWNLOAD_ATTEMPTS = 3
+DOWNLOAD_BACKOFF_S = 2.0
+
+
+class ModelDownloadError(RuntimeError):
+    """The StarDist weights are not saved anywhere and could not be downloaded (no network, or a cut-off download).
+    TensorFlow and StarDist themselves may be fine."""
+
+
+def _download_pretrained(StarDist2D):
+    """StarDist2D.from_pretrained, retried: keras raises a plain Exception('URL fetch failure ...') for a failed or
+    cut-off download (and deletes the partial file), and ValueError('Incomplete or corrupted file ...') for a hash
+    mismatch (the bad file is re-downloaded next time), so a retry starts clean. Any other error is raised as is."""
+    import time
+
+    for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
+        try:
+            return StarDist2D.from_pretrained(STARDIST_MODEL)
+        except Exception as e:  # noqa: BLE001 - keras uses a bare Exception for fetch failures
+            msg = str(e)
+            if not ("URL fetch failure" in msg or "Incomplete or corrupted file" in msg or isinstance(e, OSError)):
+                raise
+            if attempt == DOWNLOAD_ATTEMPTS:
+                raise ModelDownloadError(f"StarDist weights could not be downloaded "
+                                         f"({DOWNLOAD_ATTEMPTS} attempts): {e}") from e
+            time.sleep(DOWNLOAD_BACKOFF_S * attempt)
 
 
 def _stardist_model():
@@ -81,7 +115,7 @@ def _stardist_model():
     writable of the two folders so later runs work offline."""
     global _MODEL
     if _MODEL is None:
-        for base in (MODEL_DIR, USER_MODEL_DIR):
+        for base in model_dirs():
             if (base / STARDIST_MODEL / "config.json").exists():
                 from stardist.models import StarDist2D
 
@@ -92,7 +126,7 @@ def _stardist_model():
             os.environ.setdefault("KERAS_HOME", str(cache / ".keras"))  # keras downloads into a writable folder
         from stardist.models import StarDist2D
 
-        _MODEL = StarDist2D.from_pretrained(STARDIST_MODEL)
+        _MODEL = _download_pretrained(StarDist2D)
         src = Path(getattr(_MODEL, "logdir", "") or "")
         if cache is not None and (src / "config.json").exists():
             import shutil
