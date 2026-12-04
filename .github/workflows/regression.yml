@@ -63,7 +63,7 @@ jobs:
           else version=$(python3 -I -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
           fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
-      - name: Without the regression data (fails a final release that declares 'Results impact: none')
+      - name: "Without the regression data (fails a final release that declares 'Results impact: none')"
         if: env.HAS_TOKEN != 'true'
         run: python3 scripts/regression.py without-data --version "$VERSION"
       - name: Environment as the updater builds it (spec Contracts, install sequence)
