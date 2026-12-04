@@ -924,4 +924,4 @@ Nucleus detection uses [StarDist](https://github.com/stardist/stardist) (Schmidt
 Weigert et al., WACV 2020) with its pretrained `2D_versatile_fluo` model.
 
 ## License
-MIT: see [LICENSE](LICENSE).
+MIT: see [LICENCE](LICENCE), which also says how to cite kerncount, StarDist and the other software it uses.

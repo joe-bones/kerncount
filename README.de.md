@@ -950,4 +950,4 @@ Die Kernerkennung verwendet [StarDist](https://github.com/stardist/stardist) (Sc
 Weigert et al., WACV 2020) mit dessen vortrainiertem Modell `2D_versatile_fluo`.
 
 ## Lizenz
-MIT: siehe [LICENSE](LICENSE).
+MIT: siehe [LICENCE](LICENCE); dort steht auch, wie kerncount, StarDist und die übrige verwendete Software zitiert werden.

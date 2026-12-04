@@ -1,0 +1,171 @@
+MIT Licence
+
+Copyright (c) 2026 Josiah Bones
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+===============================================================================
+How to cite kerncount
+===============================================================================
+
+If you use kerncount in published work, cite it with the exact version you
+used. Every result folder records the version, every library version and the
+effective settings (provenance), so the version is in your results.
+
+  Bones J. kerncount: automated nucleus counting and fluorescence readouts for
+  microscopy (version X.Y.Z) [software]. GitHub; 2026.
+  https://github.com/joe-bones/kerncount
+
+Releases: https://github.com/joe-bones/kerncount/releases
+(link the release you used, e.g. .../releases/tag/v0.5.0).
+
+
+===============================================================================
+If you use StarDist (the default nucleus detector)
+===============================================================================
+
+kerncount finds nuclei with StarDist when [segmentation] backend = "stardist"
+(the default). The StarDist authors ask that you cite the relevant paper(s)
+(https://stardist.net/). For kerncount's 2D nucleus detection, cite at least
+reference 1; the full set the StarDist authors list is:
+
+  1. Schmidt U, Weigert M, Broaddus C, Myers G. Cell Detection with Star-Convex
+     Polygons. In: Medical Image Computing and Computer Assisted Intervention
+     (MICCAI 2018), Granada, Spain, Part II. 2018:265-273.
+     doi:10.1007/978-3-030-00934-2_30
+
+  2. Weigert M, Schmidt U, Haase R, Sugawara K, Myers G. Star-convex Polyhedra
+     for 3D Object Detection and Segmentation in Microscopy. In: The IEEE
+     Winter Conference on Applications of Computer Vision (WACV), March 2020.
+     doi:10.1109/WACV45572.2020.9093435
+
+  3. Weigert M, Schmidt U. Nuclei Instance Segmentation and Classification in
+     Histopathology Images with Stardist. In: The IEEE International Symposium
+     on Biomedical Imaging Challenges (ISBIC), 2022.
+     doi:10.1109/ISBIC56247.2022.9854534
+
+The model: kerncount uses StarDist's pretrained "2D_versatile_fluo" model,
+which StarDist trained on a subset of the 2018 Data Science Bowl nuclei
+dataset. Name the model in your methods; citing the dataset is recommended:
+
+  Caicedo JC, Goodman A, Karhohs KW, et al. Nucleus segmentation across
+  imaging experiments: the 2018 Data Science Bowl. Nat Methods.
+  2019;16:1247-1253. doi:10.1038/s41592-019-0612-7
+
+StarDist runs on CSBDeep (image normalisation) and TensorFlow:
+
+  Weigert M, Schmidt U, Boothe T, et al. Content-aware image restoration:
+  pushing the limits of fluorescence microscopy. Nat Methods.
+  2018;15:1090-1097. doi:10.1038/s41592-018-0216-7
+
+  Abadi M, et al. TensorFlow: Large-scale machine learning on heterogeneous
+  systems. 2015. https://www.tensorflow.org/
+
+With [segmentation] backend = "classical" StarDist is not used; cite
+scikit-image and SciPy (below) instead.
+
+
+===============================================================================
+Methods kerncount re-implements
+===============================================================================
+
+kerncount contains its own implementations of these methods (no code from
+them is included). Cite them when you use the corresponding feature:
+
+  Flat-field correction ([intensity] flatfield), adapted from the BaSiC model:
+  Peng T, Thorn K, Schroeder T, Wang L, Theis FJ, Marr C, Navab N. A BaSiC
+  tool for background and shading correction of optical microscopy images.
+  Nat Commun. 2017;8:14836. doi:10.1038/ncomms14836
+
+  Tumour volume, Fiji legacy readout (reproduces the lab's Fiji macro):
+  Schindelin J, Arganda-Carreras I, Frise E, et al. Fiji: an open-source
+  platform for biological-image analysis. Nat Methods. 2012;9:676-682.
+  doi:10.1038/nmeth.2019
+  Bolte S, Cordelieres FP. A guided tour into subcellular colocalization
+  analysis in light microscopy (3D Objects Counter). J Microsc.
+  2006;224:213-232. doi:10.1111/j.1365-2818.2006.01706.x
+
+
+===============================================================================
+Core scientific libraries (recommended citations)
+===============================================================================
+
+  NumPy: Harris CR, et al. Array programming with NumPy. Nature.
+    2020;585:357-362. doi:10.1038/s41586-020-2649-2
+  SciPy: Virtanen P, et al. SciPy 1.0: fundamental algorithms for scientific
+    computing in Python. Nat Methods. 2020;17:261-272.
+    doi:10.1038/s41592-019-0686-2
+  scikit-image: van der Walt S, et al. scikit-image: image processing in
+    Python. PeerJ. 2014;2:e453. doi:10.7717/peerj.453
+  pandas: McKinney W. Data structures for statistical computing in Python.
+    Proc. 9th Python in Science Conference. 2010:56-61.
+    doi:10.25080/Majora-92bf1922-00a
+  statsmodels (statistical tests): Seabold S, Perktold J. Statsmodels:
+    econometric and statistical modeling with Python. Proc. 9th Python in
+    Science Conference. 2010:92-96. doi:10.25080/Majora-92bf1922-011
+  Matplotlib (figures): Hunter JD. Matplotlib: a 2D graphics environment.
+    Comput Sci Eng. 2007;9(3):90-95. doi:10.1109/MCSE.2007.55
+
+
+===============================================================================
+Third-party software and licences
+===============================================================================
+
+This repository contains only kerncount's own code. The software below is not
+included in it: the kerncount launcher downloads it at install time from its
+official sources (PyPI, the StarDist and uv GitHub releases), each under its
+own licence. Exact versions per platform are pinned in locks/.
+
+Main dependencies
+  StarDist ................ BSD-3-Clause   https://github.com/stardist/stardist
+  StarDist model weights .. BSD-3-Clause   https://github.com/stardist/stardist-models
+  CSBDeep ................. BSD-3-Clause   https://github.com/CSBDeep/CSBDeep
+  TensorFlow .............. Apache-2.0     https://www.tensorflow.org/
+  Keras ................... Apache-2.0     https://keras.io/
+  NumPy ................... BSD-3-Clause   https://numpy.org/
+  SciPy ................... BSD-3-Clause   https://scipy.org/
+  scikit-image ............ BSD-3-Clause   https://scikit-image.org/
+  pandas .................. BSD-3-Clause   https://pandas.pydata.org/
+  statsmodels ............. BSD-3-Clause   https://www.statsmodels.org/
+  Matplotlib .............. Matplotlib (PSF-based) licence  https://matplotlib.org/
+  tifffile ................ BSD-3-Clause   https://github.com/cgohlke/tifffile
+  Pillow .................. MIT-CMU        https://python-pillow.org/
+  openpyxl ................ MIT            https://openpyxl.readthedocs.io/
+
+Installed with them (dependencies of the above)
+  Apache-2.0: absl-py, flatbuffers, google-pasta, grpcio, libclang, ml-dtypes,
+    namex, optree, requests, tensorboard, tensorboard-data-server, tzdata
+  BSD: astunparse, colorama, contourpy, cycler, gast, h5py, idna, imageio,
+    kiwisolver, lazy-loader, markdown, markupsafe, networkx, numba, patsy,
+    protobuf, pygments, python-dateutil, werkzeug, wrapt
+  MIT: charset-normalizer, et-xmlfile, fonttools, formulaic, interface-meta,
+    markdown-it-py, mdurl, narwhals, opt-einsum, pyparsing, rich, setuptools,
+    six, termcolor, urllib3, wheel
+  Other: certifi (MPL-2.0), llvmlite (BSD-2-Clause AND Apache-2.0 WITH
+    LLVM-exception), packaging (Apache-2.0 OR BSD-2-Clause), tqdm (MPL-2.0
+    AND MIT), typing-extensions (PSF-2.0)
+
+Tools used by the launcher
+  uv (installs Python and the locked packages) .. Apache-2.0 OR MIT
+    https://github.com/astral-sh/uv
+  Python (python-build-standalone, via uv) ...... PSF-2.0 (and the licences
+    of its bundled libraries)  https://www.python.org/
+  Go standard library (compiled into the launcher) .. BSD-3-Clause
+    https://go.dev/
