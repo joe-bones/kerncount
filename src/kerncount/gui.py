@@ -1307,6 +1307,10 @@ def make_handler(state: State):
                 return dict(releases=state.updater.releases())
             if path == "/api/update/log":
                 return state.updater.log_text()
+            if path == "/api/licence":
+                from . import licence
+
+                return licence.info()
             prj = state.project(arg("exp"))
             if path == "/api/project":
                 return project_info(prj)

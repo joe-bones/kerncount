@@ -283,7 +283,7 @@ function updRenderAbout() {
   const key = JSON.stringify({ ...st, output: null, check: { ...st.check, checked_at: st.check.checked_at },
     preparing: st.preparing ? { version: st.preparing.version, user: st.preparing.user } : null,
     rel: U.releases, relErr: U.relErr, relLoading: U.relLoading, running: S.running, lines: U.lines.length > 0 });
-  if (key !== U.aboutKey) { U.aboutKey = key; box.innerHTML = updAboutHtml(st); U.logShown = -1; }
+  if (key !== U.aboutKey) { U.aboutKey = key; box.innerHTML = updAboutHtml(st); U.logShown = -1; licLoad(); }
   updRenderProgress();
 }
 function updUpdatesCard(st) {
@@ -357,6 +357,36 @@ function updInstall(v) {
     <p class="small muted">Results can differ between versions. Projects with locked results built with another version need a reason before their next run.</p>`,
     async () => { await post("/api/update/install", { version: v, confirm: true }); U.aboutKey = ""; updPoll(); }, `Install ${v}`);
 }
+async function licLoad() {
+  if (!U.lic) { try { U.lic = await get("/api/licence"); } catch (e) { U.lic = { error: e.message }; } }
+  licRender();
+}
+function licRender() {
+  const box = $("licenceCard"), L = U.lic;
+  if (!box || !L) return;
+  if (L.error) { box.innerHTML = `<div class="notice err">${esc(L.error)}</div>`; return; }
+  box.innerHTML = `<p>kerncount is free software under the <b>${esc(L.licence)} licence</b>. ${extLink(L.repo, "Source on GitHub")}</p>
+    <p class="small"><b>How to cite kerncount</b> (with the version you used):</p><pre class="text small">${esc(L.citation)}</pre>
+    <p class="small"><b>If you use StarDist</b> (the default nucleus detector), cite the StarDist papers:</p>
+    <ol class="small">${L.stardist.map(r => `<li>${esc(r)}</li>`).join("")}</ol>
+    <p class="small muted">${esc(L.stardist_model)}</p>
+    <div class="row"><button ${on("click", function () { licShowText() })}>Full licence and references</button>
+      <button ${on("click", function () { licShowPackages() })}>Libraries and their licences (${L.packages.length})</button></div>`;
+}
+function licShowText() {
+  const L = U.lic;
+  openModal(`<div class="modal-head"><span class="title">Licence and references</span><span class="spacer"></span>
+    <button ${on("click", function () { closeModal() })}>Close</button></div>
+    <pre class="text">${esc(L.text || "The licence file is not in this installation. See " + L.repo + "/blob/main/LICENCE")}</pre>`);
+}
+function licShowPackages() {
+  const L = U.lic;
+  openModal(`<div class="modal-head"><span class="title">Libraries in this kerncount installation</span><span class="spacer"></span>
+    <button ${on("click", function () { closeModal() })}>Close</button></div>
+    <p class="small muted">Read from each library's own package information. They are installed from their official sources, each under its own licence.</p>
+    <table class="grid"><thead><tr><th>Library</th><th>Version</th><th>Licence</th></tr></thead><tbody>
+    ${L.packages.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.version)}</td><td>${esc(p.licence)}</td></tr>`).join("")}</tbody></table>`);
+}
 function cmpVer(a, b) {
   const pa = String(a).split(".").map(Number), pb = String(b).split(".").map(Number);
   for (let i = 0; i < 3; i++) if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) < (pb[i] || 0) ? -1 : 1;
@@ -388,6 +418,7 @@ function updAboutHtml(st) {
       Preparing downloads and installs an update whose results impact is none in the background; it is used from the next
       start. An update that may change results always waits for your click. Turn preparing off on slow or metered networks.</p></div>
   ${updReleasesCard(st)}
+  <div class="card"><h3>Licence and citing</h3><div id="licenceCard"><div class="muted">Loading…</div></div></div>
   <div class="card"><h3>update.log</h3><p class="small muted">Every check, download, install, switch, rollback and repair: <code>${esc(st.log_path)}</code></p>
     <div class="row"><button ${on("click", function () { updShowLog() })}>Show update.log</button>
       <button ${on("click", function () { post("/api/update/open_log", {}) })}>Open it</button></div></div>`;

@@ -225,6 +225,12 @@ def _ref_wells(v: str):
     return v if v.strip().lower() == "auto" else int(v)
 
 
+def cmd_licence(a):
+    from . import licence
+
+    print(licence.report(with_packages=not a.no_packages), end="")
+
+
 def cmd_gui(a):
     from . import gui
 
@@ -290,6 +296,10 @@ def main(argv=None):
     pm.add_argument("--control-wells", type=int, default=2, choices=[1, 2],
                     help="wells per plate for the negative control (default 2)")
     pm.set_defaults(func=cmd_platemap)
+    lc = sub.add_parser("licence", aliases=["license", "cite"],
+                        help="the licence, how to cite kerncount and StarDist, and the licences of the libraries used")
+    lc.add_argument("--no-packages", action="store_true", help="leave out the list of installed libraries")
+    lc.set_defaults(func=cmd_licence)
     g = sub.add_parser("gui",help="open the point-and-click web interface in your browser")
     g.add_argument("workspace", nargs="?", help="workspace folder (default: found automatically)")
     g.add_argument("--port", type=int, default=8765)
